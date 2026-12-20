@@ -3,8 +3,9 @@
   "family": "traditional",
   "name_zh": "中国风民乐团",
   "name_en": "Chinese Traditional",
-  "desc_zh": "温润古筝轻托空灵竹笛主旋律，飘渺箫声铺底，大提琴轻衬，大鼓仅在高潮远鸣。",
-  "desc_en": "Silky guzheng cradles a soaring ethereal bamboo flute over airy shakuhachi pad and distant drum.",
+  "desc_zh": "按中国五声音阶（宫商角徵羽）重构全部音符：温润古筝轻托空灵竹笛，消除西洋半音摩擦，轻柔无轰头。",
+  "desc_en": "Pentatonic-quantized (Gong-Shang-Jiao-Zhi-Yu) guzheng & airy bamboo flute with zero half-step clash.",
+  "scale_quantize": "pentatonic_major",
   "featured": true,
   "slots": {
     "arp": {
@@ -12,9 +13,9 @@
       "technique": "pluck_flow",
       "enter_at": 0.0,
       "exit_at": 1.0,
-      "volume": 0.62,
-      "pan": 0.22,
-      "reverb": 0.40
+      "volume": 0.72,
+      "pan": 0.18,
+      "reverb": 0.36
     },
     "lead": {
       "instrument": "erhu_lead",
@@ -22,38 +23,38 @@
       "program": 73,
       "technique": "legato",
       "octave_shift": 0,
-      "enter_at": 0.12,
-      "exit_at": 0.86,
-      "volume": 0.92,
+      "enter_at": 0.18,
+      "exit_at": 0.84,
+      "volume": 0.68,
       "pan": -0.06,
-      "reverb": 0.54
+      "reverb": 0.50
     },
     "harmony": {
       "instrument": "dizi_strings",
       "technique": "sustain_pad",
-      "enter_at": 0.10,
-      "exit_at": 0.90,
-      "volume": 0.40,
+      "enter_at": 0.14,
+      "exit_at": 0.86,
+      "volume": 0.22,
       "pan": 0.0,
-      "reverb": 0.58
+      "reverb": 0.54
     },
     "bass": {
       "instrument": "pipa_bass",
       "technique": "sustain_bass",
-      "enter_at": 0.22,
+      "enter_at": 0.24,
       "exit_at": 0.84,
-      "volume": 0.36,
-      "pan": -0.18,
-      "reverb": 0.36
+      "volume": 0.34,
+      "pan": -0.16,
+      "reverb": 0.34
     },
     "drums": {
       "instrument": "chinese_drum",
       "technique": "folk_pulse",
       "enter_at": 0.48,
       "exit_at": 0.76,
-      "volume": 0.26,
+      "volume": 0.24,
       "pan": 0.0,
-      "reverb": 0.48
+      "reverb": 0.44
     }
   }
 }

@@ -65,6 +65,14 @@
       "rule": "Let different instruments carry different acts (e.g. solo harp opens/closes, flute relays Act B, warm strings -1 oct + timpani enter for Act C climax only) instead of keeping every track on through the ending.",
       "why": "Prevents climax/outro clutter and avoids high-register pitch collisions with sparkling arpeggios.",
       "evidence": "Interstellar symphony_v7_handoff"
+    },
+    {
+      "id": "good-009-pentatonic-reharmonization",
+      "category": "orchestration",
+      "title": "Quantize Western MIDIs to pentatonic_major when arranging Chinese traditional ensembles",
+      "rule": "Enable scale_quantize: 'pentatonic_major' (Gong-Shang-Jiao-Zhi-Yu: C D E G A) on traditional Chinese presets so sustained flutes/pads never clash on Western half-steps (F/B).",
+      "why": "Eliminates piercing dissonant rubs (~0:30) and creates authentic, serene Eastern atmosphere while preserving melodic contour.",
+      "evidence": "Interstellar chinese_v9_pentatonic"
     }
   ]
 }

@@ -473,6 +473,48 @@ def ensure_original_backup(project: Project, session_dir: Path) -> Project:
     return project.model_copy(deep=True)
 
 
+SCALE_INTERVALS: dict[str, tuple[int, ...]] = {
+    "pentatonic_major": (0, 2, 4, 7, 9),      # 宫商角徵羽 (C D E G A)
+    "pentatonic_minor": (0, 3, 5, 7, 10),     # 羽宫商角徵 (A C D E G)
+    "chinese_gong": (0, 2, 4, 7, 9),
+    "japanese_yo": (0, 2, 5, 7, 9),
+}
+
+
+def _quantize_pitch_to_scale(pitch: int, root_pc: int, intervals: tuple[int, ...]) -> int:
+    """Snap a MIDI pitch to the nearest note in the target traditional scale."""
+    pc = (pitch - root_pc) % 12
+    best_diff = 99
+    best_shift = 0
+    for iv in intervals:
+        diff = iv - pc
+        if diff > 6:
+            diff -= 12
+        elif diff < -6:
+            diff += 12
+        if abs(diff) < abs(best_diff) or (abs(diff) == abs(best_diff) and diff < best_shift):
+            best_diff = diff
+            best_shift = diff
+    return max(24, min(108, pitch + best_shift))
+
+
+def _quantize_notes_scale(notes: list[NoteEvent], scale_name: str, key_name: str = "C") -> list[NoteEvent]:
+    intervals = SCALE_INTERVALS.get(scale_name)
+    if not intervals:
+        return notes
+    key_map = {"C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6, "Gb": 6, "G": 7, "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11}
+    root_pc = key_map.get(key_name.strip(), 0)
+    return [
+        NoteEvent(
+            pitch=_quantize_pitch_to_scale(n.pitch, root_pc, intervals),
+            start_beat=n.start_beat,
+            duration_beat=n.duration_beat,
+            velocity=n.velocity,
+        )
+        for n in notes
+    ]
+
+
 def reorchestrate_project(
     source_project: Project,
     ensemble_id: str,
@@ -537,6 +579,9 @@ def reorchestrate_project(
             else:
                 src_notes = roles.get(base_role, [])
             trk.notes = _apply_melodic_technique(src_notes, tech, bars, oct_shift, enter_at, exit_at=exit_at)
+            scale_q = ens.get("scale_quantize")
+            if scale_q and trk.notes:
+                trk.notes = _quantize_notes_scale(trk.notes, str(scale_q), key_name=new_proj.key)
 
         # Conductor / Transition Engine: smooth multi-bar CC11 arcs, true legato, fade-in entries, timpani pickup
         avg_bpb = (sum(b.beats for b in bars) / len(bars)) if bars else float(new_proj.time_sig_num)
