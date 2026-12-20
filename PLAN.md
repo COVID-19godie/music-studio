@@ -118,6 +118,9 @@ music-studio/
 - **可插拔人声效果预设（`engine/vocal_fx.py`）**：提供克制、真实的混响/EQ 预设（`dry` / `intimate_room` / `vocal_plate` / `ballad_hall`），默认克制不滥用大厅混响。
 - **可插拔原唱驱动对齐器**：支持 `GTSinger json` / `SOFA`（自动中文歌词强制对齐）/ `WORLD Harvest`（纯数学 F0 + 乐句起音），统一输出 `vocal_blueprint.json` 并默认**韵母卡拍锚定（Vowel-Anchored Preutterance）**。
 - **可插拔音色转换后端（可选 `RVC / Applio`）**：等 Windows RTX 5060 在线后，把白盒 `DiffSinger` 渲染出的干声接入 RVC CLI 洗成目标真人音色。
+- **非二次元真·华语流行人声路线（避开 ACG/游戏角色声库）**：
+  - 开源路线：用魔搭 `wenet/opencpop` 或 `GTSinger`（`ZH-Alto-1` / `ZH-Tenor-1`）在 RTX 5060 上自训/微调专属 `DiffSinger` 声库（或用本人/获授权干声）。
+  - 商用白盒插槽：预留外部 `.mid`/`.ustx` → WAV 分轨接入（如 ACE Studio / Synthesizer V）。
 
 ---
 
