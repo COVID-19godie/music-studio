@@ -58,8 +58,8 @@ def apply_conductor_to_track(
             trk.notes,
             beats_per_bar=max(1.5, beats_per_bar_avg),
             fade_in_bars=2.0 if enter_at > 0.05 else 1.0,
-            lo=48 if technique in ("legato", "heroic_legato") else 54,
-            hi=112 if technique in ("legato", "heroic_legato") else 102,
+            lo=44 if technique in ("legato", "heroic_legato") else 34,
+            hi=96 if technique in ("legato", "heroic_legato") else 72,
             phrase_bars=6.0 if total_bars >= 12 else 4.0,
         )
     )

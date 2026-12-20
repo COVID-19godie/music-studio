@@ -7,8 +7,8 @@
   "program": 42,
   "default_technique": "root_pluck",
   "default_mix": {
-    "volume": 0.85,
-    "pan": 0.18,
+    "volume": 0.48,
+    "pan": 0.16,
     "reverb": 0.26
   }
 }

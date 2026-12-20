@@ -7,8 +7,8 @@
   "program": 0,
   "default_technique": "folk_pulse",
   "default_mix": {
-    "volume": 0.72,
+    "volume": 0.4,
     "pan": 0.0,
-    "reverb": 0.36
+    "reverb": 0.34
   }
 }

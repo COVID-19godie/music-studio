@@ -49,14 +49,14 @@ ROLE_MIX_PROFILES: dict[str, dict[str, float]] = {
     },
     "pad": {
         "hpf_hz": 240.0,
-        "lpf_hz": 7200.0,
-        "mid_dip_hz": 420.0,
-        "mid_dip_db": -4.0,
+        "lpf_hz": 3800.0,
+        "mid_dip_hz": 440.0,
+        "mid_dip_db": -5.2,
         "air_boost_hz": 0.0,
         "air_boost_db": 0.0,
         "comp_thresh": 0.36,
         "comp_ratio": 2.0,
-        "duck_db": 3.8,
+        "duck_db": 5.5,
     },
     "bass": {
         "hpf_hz": 38.0,

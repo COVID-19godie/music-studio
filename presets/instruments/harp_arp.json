@@ -7,8 +7,8 @@
   "program": 46,
   "default_technique": "pluck_flow",
   "default_mix": {
-    "volume": 0.96,
-    "pan": 0.25,
-    "reverb": 0.34
+    "volume": 1.0,
+    "pan": -0.05,
+    "reverb": 0.22
   }
 }

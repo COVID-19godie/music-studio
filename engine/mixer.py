@@ -98,16 +98,16 @@ def _apply_concert_hall_bus(send_bus: np.ndarray, sr: int, decay_sec: float = 1.
                 tail[idx] += g if ch == 0 else g * 0.88
         ir[pd:, ch] = tail
 
-    # Band-limit hall tail (190 Hz HPF to kill mud, 6.2 kHz LPF for silky warmth)
-    sos_hp = butter(2, 190.0, btype="highpass", fs=sr, output="sos")
-    sos_lp = butter(2, 6200.0, btype="lowpass", fs=sr, output="sos")
+    # Band-limit hall tail (210 Hz HPF to kill mud, 4.6 kHz LPF for silky quiet air)
+    sos_hp = butter(2, 210.0, btype="highpass", fs=sr, output="sos")
+    sos_lp = butter(2, 4600.0, btype="lowpass", fs=sr, output="sos")
     for ch in (0, 1):
         ir[:, ch] = sosfilt(sos_lp, sosfilt(sos_hp, ir[:, ch]))
 
     wet_l = fftconvolve(send_bus[:, 0], ir[:, 0], mode="full")[: len(send_bus)]
     wet_r = fftconvolve(send_bus[:, 1], ir[:, 1], mode="full")[: len(send_bus)]
     wet = np.stack([wet_l, wet_r], axis=-1).astype(np.float32)
-    return wet * 0.26
+    return wet * 0.17
 
 
 def render_project(

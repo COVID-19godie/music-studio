@@ -7,8 +7,8 @@
   "program": 42,
   "default_technique": "sustain_bass",
   "default_mix": {
-    "volume": 0.64,
-    "pan": 0.28,
-    "reverb": 0.3
+    "volume": 0.46,
+    "pan": 0.24,
+    "reverb": 0.34
   }
 }

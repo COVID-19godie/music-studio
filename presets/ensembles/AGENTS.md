@@ -39,6 +39,11 @@ Every ensemble / band style is stored as its own standalone JSON unit referencin
 - **Variable-meter drum techniques** (auto-adapt to `project.time_sig_map`, e.g. `6/8 → 3/8 → 6/8`): `orchestral_build`, `trailer_epic`, `taiko_epic`, `folk_pulse`, `rock_groove`, `punk_fast`, `jazz_swing`, `lofi_groove`
 - **`enter_at`**: `0.0`–`0.8` fraction of song length when the player joins (prevents wall-of-sound from bar 1).
 
+## Mixing & Voice Guardrails (Lessons Learned)
+- **3-tier depth hierarchy**: keep the protagonist clear and closer (`volume ~1.0`, `reverb 0.20–0.22`), midground bass/drums tucked (`0.46–0.50`), and background pads soft (`0.26–0.30`, `reverb ~0.48` into the shared hall bus).
+- **SF2 voice caution**: raw sustained GM `40` (solo violin) and GM `110` (fiddle/erhu) sound thin/harsh in `MuseScore_General.sf2`; prefer GM `48/49` (strings ensemble), `73` (flute), `46` (harp), and `107` (koto/guzheng) until real SFZ sample libraries are added.
+- **Keep voices exclusive**: `power_chord` and `punk_strum` must be driven by the `bass` root harmony layer, never dense `arp` notes.
+
 ## How to Add a New Ensemble or Cross-Style Fusion
 1. Create `presets/ensembles/<your_id>.json` referencing instrument IDs from `presets/instruments/`.
 2. Add an entry to `INDEX.json` (optional for discovery, required for UI ordering and family labels).

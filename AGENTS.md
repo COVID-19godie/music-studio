@@ -9,7 +9,8 @@ Always read [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md) and [`PLAN.md`](PLAN.md) be
 | Path | Responsibility | Read When |
 |---|---|---|
 | `engine/daemon.py` | FastAPI HTTP + WebSocket daemon (`127.0.0.1:18924`), serves `web/dist` and all REST/WS APIs | Adding endpoints, UI bus events, or debugging daemon |
-| `engine/orchestrator.py` | Voice separation, `time_sig_map`-aware bar grid, idiomatic techniques, ensemble & cross-style fusion | Changing how MIDIs are re-orchestrated into bands |
+| `engine/orchestrator.py` | Voice separation (exclusive roles), `time_sig_map`-aware bar grid, idiomatic techniques, ensemble & cross-style fusion | Changing how MIDIs are re-orchestrated into bands |
+| `engine/conductor.py` | Multi-bar CC11 phrase arcs, true legato micro-overlap, 2-bar fade-in entries, timpani roll pickup, natural harp/guzheng ring | Polishing transitions, phrasing, or player entrances |
 | `engine/music_ir.py` | High-level semantic extraction (`MusicIR`, SceneIR for music) | Editing chord/bar/role analysis |
 | `engine/preview/stem_renderer.py` | Dry WAV stem rendering & waveform peak arrays for Web Audio L0/L1 | Editing live preview or waveform generation |
 | `engine/mixer.py` / `engine/dsp_chain.py` | Offline full DSP mix, EQ carving, ducking, RMS normalization, MP3 export | Improving final master sound quality |

@@ -7,8 +7,8 @@
   "program": 0,
   "default_technique": "rock_groove",
   "default_mix": {
-    "volume": 0.66,
+    "volume": 0.48,
     "pan": 0.0,
-    "reverb": 0.22
+    "reverb": 0.18
   }
 }

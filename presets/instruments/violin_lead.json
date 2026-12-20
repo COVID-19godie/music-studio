@@ -7,8 +7,8 @@
   "program": 48,
   "default_technique": "legato",
   "default_mix": {
-    "volume": 0.62,
+    "volume": 0.44,
     "pan": -0.18,
-    "reverb": 0.44
+    "reverb": 0.42
   }
 }
