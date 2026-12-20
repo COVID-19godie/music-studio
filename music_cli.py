@@ -75,6 +75,7 @@ def main() -> None:
 
     sub.add_parser("health")
     sub.add_parser("styles")
+    sub.add_parser("voicebanks")
     sub.add_parser("list")
 
     p_init = sub.add_parser("init")
@@ -170,6 +171,8 @@ def main() -> None:
         _print(http_json("GET", "/health"))
     elif args.cmd == "styles":
         _print(http_json("GET", "/styles"))
+    elif args.cmd == "voicebanks":
+        _print(http_json("GET", "/voicebanks"))
     elif args.cmd == "list":
         _print(http_json("GET", "/sessions"))
     elif args.cmd == "init":

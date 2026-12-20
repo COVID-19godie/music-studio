@@ -20,6 +20,8 @@ from engine.styles import get_style, list_styles
 from engine.synth_sf2 import find_soundfont, fluidsynth_available
 from engine.theory import build_chord_notes, build_drum_notes, build_melody_notes
 from engine.visualize import render_pianoroll_png, render_spectrum_png
+from engine.vocal_fx import list_fx_presets
+from engine.voicebanks import discover_voicebanks
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT_DIR / "web"
@@ -182,6 +184,33 @@ def health() -> dict[str, Any]:
 @app.get("/styles")
 def api_styles() -> dict[str, Any]:
     return {"styles": list_styles()}
+
+
+@app.get("/voicebanks")
+def api_voicebanks() -> dict[str, Any]:
+    """List pluggable DiffSinger ONNX voicebanks discovered under voicebanks/."""
+    vbs = discover_voicebanks()
+    return {
+        "voicebanks": [
+            {
+                "id": v.id,
+                "sample_rate": v.sample_rate,
+                "hop_size": v.hop_size,
+                "vocoder": v.vocoder_name,
+                "has_dur": v.dur_dir is not None,
+                "has_pitch": v.pitch_dir is not None,
+                "has_variance": v.var_dir is not None,
+            }
+            for v in vbs.values()
+        ],
+        "fx_presets": list_fx_presets(),
+        "external_slots": ["openutau", "synthesizer_v", "ace_studio", "rvc"],
+    }
+
+
+@app.get("/fx-presets")
+def api_fx_presets() -> dict[str, Any]:
+    return {"fx_presets": list_fx_presets()}
 
 
 @app.get("/sessions")

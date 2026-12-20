@@ -26,6 +26,13 @@ def music_list_styles() -> dict[str, Any]:
 
 
 @mcp.tool()
+def music_list_voicebanks() -> dict[str, Any]:
+    """List pluggable DiffSinger ONNX voicebanks, vocal FX presets, and external vocal backend slots."""
+    ensure_daemon()
+    return http_json("GET", "/voicebanks")
+
+
+@mcp.tool()
 def music_init(
     session_id: str,
     style: str = "pop_piano",
