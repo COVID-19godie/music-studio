@@ -37,12 +37,12 @@ Always read [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md) and [`PLAN.md`](PLAN.md) be
 
 ```bash
 # Run core tests
-/Users/zmg/Documents/music-studio/.venv/bin/python -m pytest -q
+uv run python -m pytest -q
 
 # Build frontend into web/dist
 cd frontend && npm run build
 
 # Restart daemon cleanly (detached)
 pkill -f "uvicorn engine.daemon:app" || true
-nohup /Users/zmg/Documents/music-studio/.venv/bin/python -m uvicorn engine.daemon:app --host 127.0.0.1 --port 18924 </dev/null >/Users/zmg/Documents/music-studio/sessions/.daemon.log 2>&1 &
+nohup uv run uvicorn engine.daemon:app --host 127.0.0.1 --port 18924 </dev/null >sessions/.daemon.log 2>&1 &
 ```

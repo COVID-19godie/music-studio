@@ -1,6 +1,6 @@
 # Music Studio — Architecture & Implementation Plan (v1)
 
-> 设计灵感源自本地 [`brush`](file:///Users/zmg/Documents/brush/README.zh-CN.md) 项目：
+> 设计灵感源自本地 daemon + thin CLI + FastMCP + 可撤销快照 + 标准开放格式人机双向接力架构：
 > **本地常驻 Daemon + 薄 CLI + FastMCP + 会话工作区 + 可撤销快照 + 标准开放格式人机双向接力**。
 > 全程采用**纯传统数学 DSP / 开源 MIDI 引擎（零神经网络）**，让 AI 可以编曲、铺和弦、调音色、合成纯数学人声哼唱，人类也可以用库乐队（GarageBand）/ Logic / MuseScore 打开 `.mid` 继续编辑，或在内置轻量 Web 试听页面实时预览。
 
@@ -192,7 +192,7 @@ music-studio/
 - `2026-12-20`：`/grill-me` 达成新架构共识：**拒绝黑盒端到端（Suno/Udio），拥抱「白盒可控」神经组件**。优先级：① **DiffSinger 中文歌声**（双分支：`feat/diffsinger-openutau-onnx` 本地 MacBook 秒级推理 + `feat/diffsinger-pytorch-lab` 独立 PyTorch / RTX 5060 实验），保留 `WORLD` 作纯数学对照；② **Demucs + Basic Pitch 逆向拆歌**（优先调度 Windows RTX 5060，离线回退本地）。
 - `2026-12-20`：在 `feat/diffsinger-openutau-onnx` 分支跑通 **绮萱 `Qixuan v2.7.0` DiffSinger ONNX + `NSF-HiFiGAN 2025.02` 声码器**（本机 MacBook Air CPU 全程仅 **13 秒**），输出与 `molihua_world` 同曲、同伴奏、同响度（`target_rms=0.15`）的 A/B 对比成品。
 - `2026-12-20`：定位并修复 DiffSinger v1 硬编码 `breathiness/voicing` 偏高 +47 dB 导致的噪墙问题，接齐完整 **4 阶段白盒管线（显式 `SP/AP` 断句换气 → `dspitch` 真人滑音/颤音 → `dsvariance` 气声/清浊音 → `acoustic` 32 步扩散 → `NSF-HiFiGAN`）**，输出 `molihua_diffsinger_v3`（20 秒）。
-- `2026-12-20`：完成 **`DiffSinger v4` 完整 5 阶段管线**（补齐 **`dsdur` 真人音素时长预测器** + 移除生硬句中停顿 + 36 步扩散，`23s` 出成品）；确认下一步 **2+3 路线**：换成熟中文声库（`CHiAKi` / `LIEE`）+ 接 **Windows RTX 5060 `Applio/RVC` 无头 CLI** 洗音色（当前 `win` 暂离线/超时，待唤醒或走 `macmini` 跳板 `192.168.9.131`）。
+- `2026-12-20`：完成 **`DiffSinger v4` 完整 5 阶段管线**（补齐 **`dsdur` 真人音素时长预测器** + 移除生硬句中停顿 + 36 步扩散，`23s` 出成品）；确认下一步 **2+3 路线**：换成熟中文声库（`CHiAKi` / `LIEE`）+ 接 **GPU 节点 `Applio/RVC` 无头 CLI** 洗音色。
 - `2026-12-20`：验证「原唱驱动」拍子与音高提取模块 **[`engine/vocal_extract.py`](engine/vocal_extract.py)**（`WORLD Harvest` 逐帧 F0 + 乐句停顿 + 音节起音检测，对齐 DiffSinger `512/44100` 帧网格）；在 `molihua_diffsinger_v4` 上实测精准抓出 `18/19` 个起音点、音高误差 `< 0.08` 半音；已定位官方中文歌声强制对齐器 **`qiuqiao/SOFA v1.0.1` (`pretrained_mandarin_singing.zip`, 359.4 MB)**。
 - `2026-12-20`：**端到端验证成功（`GTSinger` 真人原唱《大鱼》驱动白盒 `DiffSinger`）**：提取 `Chinese/ZH-Alto-1/Vibrato/大鱼` 的真实音素时长 + 真实 `F0` 曲线 + 真实 `<AP>` 换气，13 秒渲染出与原唱逐字咬合、同响度的 `sessions/dayu_ab/diffsinger_driven.mp3`（脚本 [`examples/render_dayu_driven.py`](examples/render_dayu_driven.py)）。
 - `2026-12-20`：落实「韵母卡拍锚定」+「去沙哑（气声 `-10 dB`）」+「克制混响 + 可插拔架构」共识；启动下载成熟中文多语种声库 **`CHiAKi`（`chiakic/chiaki-diffsinger`）** 进行同条件 A/B 对比。
