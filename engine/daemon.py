@@ -15,6 +15,12 @@ from engine.diagnostics import diagnose_project
 from engine.music_ir import extract_music_ir
 from engine.midi_io import export_midi, import_midi
 from engine.mixer import render_project
+from engine.preview.stem_renderer import (
+    compute_waveform_peaks,
+    list_or_render_stems,
+    render_single_dry_stem,
+    stem_filename_for,
+)
 from engine.project import CCEvent, NoteEvent, Project, TempoEvent, TimeSignatureEvent, Track
 from engine.state import SessionStore, safe_session_id
 from engine.styles import get_style, list_styles
@@ -578,6 +584,228 @@ def api_get_ir(sid: str) -> dict[str, Any]:
     return extract_music_ir(proj)
 
 
+@app.get("/sessions/{sid}/stems")
+def api_get_stems(sid: str, auto_render: bool = True, bins: int = 120) -> dict[str, Any]:
+    """Return aligned dry stem URLs + waveform peaks for Web Audio L0 real-time mixing."""
+    proj = _get_proj(sid)
+    return list_or_render_stems(proj, store.session_dir(sid), auto_render_missing=auto_render, bins=bins)
+
+
+class PreviewRenderReq(BaseModel):
+    track: str | None = None
+    bins: int = 120
+    revision: int = 0
+    actor: str = "preview"
+
+
+@app.post("/sessions/{sid}/preview/render")
+async def api_preview_render(sid: str, req: PreviewRenderReq | None = None) -> dict[str, Any]:
+    """L1 fast dry stem re-render (single track or all) + broadcast hot-swap event over /ws/ui."""
+    req = req or PreviewRenderReq()
+    proj = _get_proj(sid)
+    sdir = store.session_dir(sid)
+    targets = [_get_track(proj, req.track)] if req.track else list(proj.tracks)
+    updated: list[dict[str, Any]] = []
+
+    for trk in targets:
+        wav_path = render_single_dry_stem(proj, trk, sdir)
+        peaks, dur = compute_waveform_peaks(wav_path, bins=req.bins)
+        fname = stem_filename_for(trk)
+        updated.append(
+            {
+                "track_id": trk.id,
+                "track_name": trk.name,
+                "url": f"/files/{sid}/stems/{fname}",
+                "duration_sec": dur,
+                "mtime": round(wav_path.stat().st_mtime, 3),
+                "peaks": peaks,
+            }
+        )
+
+    await ui_hub.broadcast(
+        {
+            "type": "stem_updated",
+            "session_id": sid,
+            "revision": req.revision,
+            "tracks": updated,
+            "actor": req.actor,
+        }
+    )
+    return {"ok": True, "session_id": sid, "revision": req.revision, "tracks": updated}
+
+
+class AiEditReq(BaseModel):
+    prompt: str
+    track: str | None = None
+    bar_start: int | None = None
+    bar_end: int | None = None
+    actor: str = "studio_ai"
+
+
+def _resolve_target_track(proj: Project, req: AiEditReq) -> Track | None:
+    if req.track:
+        found = proj.get_track(req.track)
+        if found:
+            return found
+    low = req.prompt.lower()
+    keywords = [
+        (["人声", "vocal", "唱", "歌"], ["vocal", "hum", "voice", "lead"]),
+        (["钢琴", "piano"], ["piano", "keys"]),
+        (["古筝", "guzheng", "筝"], ["guzheng"]),
+        (["笛", "dizi", "flute"], ["dizi", "flute"]),
+        (["弦乐", "strings", "pad", "铺底"], ["strings", "pad"]),
+        (["鼓", "drum", "节奏", "打击"], ["drum", "perc"]),
+        (["低音", "bass", "贝斯"], ["bass"]),
+    ]
+    for prompt_words, name_words in keywords:
+        if any(w in low for w in prompt_words):
+            for trk in proj.tracks:
+                tl = trk.name.lower()
+                if any(nw in tl for nw in name_words):
+                    return trk
+    return proj.tracks[0] if proj.tracks else None
+
+
+@app.post("/sessions/{sid}/ai-edit")
+async def api_ai_edit(sid: str, req: AiEditReq) -> dict[str, Any]:
+    """Contextual natural-language edit: instant local DSP/MIDI edit + L1 stem hot-swap, or queue for external AI CLI."""
+    proj = _get_proj(sid)
+    sdir = store.session_dir(sid)
+    text = req.prompt.strip()
+    low = text.lower()
+    trk = _resolve_target_track(proj, req)
+    if trk is None:
+        raise HTTPException(status_code=400, detail="Project has no tracks")
+
+    bar_s = req.bar_start
+    bar_e = req.bar_end if req.bar_end is not None else bar_s
+    beats_per_bar = float(proj.time_sig_num)
+    start_b = (bar_s - 1) * beats_per_bar if bar_s is not None else 0.0
+    end_b = bar_e * beats_per_bar if bar_e is not None else 1e9
+
+    actions_done: list[str] = []
+    needs_stem_rerender = False
+    before_state = {"track": trk.name, "mixer": trk.mixer.model_dump(), "note_count": len(trk.notes)}
+
+    # Check if we should save a snapshot before mutating
+    will_mutate = any(
+        k in low
+        for k in (
+            "轻", "小声", "弱", "quiet", "softer", "lower", "down",
+            "响", "大声", "突出", "louder", "up", "boost",
+            "混响", "空间", "温暖", "reverb", "warm", "space", "干", "dry",
+            "少", "稀疏", "空一点", "sparse", "less", "thin",
+            "静音", "mute", "独奏", "solo", "恢复", "unmute",
+        )
+    )
+
+    if will_mutate:
+        if any(k in low for k in ("静音", "mute")) and "取消" not in low and "unmute" not in low:
+            trk.mixer.mute = True
+            actions_done.append(f"静音 {trk.name}")
+        if any(k in low for k in ("取消静音", "恢复", "unmute")):
+            trk.mixer.mute = False
+            trk.mixer.solo = False
+            actions_done.append(f"恢复 {trk.name}")
+        if any(k in low for k in ("独奏", "solo")) and "取消" not in low:
+            trk.mixer.solo = True
+            actions_done.append(f"独奏 {trk.name}")
+        if any(k in low for k in ("轻", "小声", "弱", "quiet", "softer", "lower", "down")):
+            trk.mixer.volume = round(max(0.08, trk.mixer.volume * 0.72), 2)
+            actions_done.append(f"{trk.name} 音量 → {int(trk.mixer.volume * 100)}%")
+        if any(k in low for k in ("响", "大声", "突出", "louder", "up", "boost")):
+            trk.mixer.volume = round(min(1.5, trk.mixer.volume * 1.25), 2)
+            actions_done.append(f"{trk.name} 音量 → {int(trk.mixer.volume * 100)}%")
+        if any(k in low for k in ("温暖", "混响", "空间", "reverb", "warm", "space")) and not any(
+            k in low for k in ("少", "干", "dry", "less space")
+        ):
+            trk.mixer.reverb = round(min(1.0, trk.mixer.reverb + 0.16), 2)
+            actions_done.append(f"{trk.name} 空间感 → {int(trk.mixer.reverb * 100)}%")
+        if any(k in low for k in ("干一点", "少一点空间", "少一点混响", "dry", "drier", "less reverb")):
+            trk.mixer.reverb = round(max(0.0, trk.mixer.reverb - 0.16), 2)
+            actions_done.append(f"{trk.name} 空间感 → {int(trk.mixer.reverb * 100)}%")
+        if any(k in low for k in ("稀疏", "少一点", "太挤", "sparse", "less note", "thin")):
+            in_range = [n for n in trk.notes if start_b <= n.start_beat < end_b]
+            kept: list[NoteEvent] = []
+            removed = 0
+            idx = 0
+            for n in trk.notes:
+                if start_b <= n.start_beat < end_b:
+                    # Keep strong beats / alternating notes cleanly
+                    if idx % 2 == 0 or (n.start_beat % 2.0 == 0):
+                        kept.append(n)
+                    else:
+                        removed += 1
+                    idx += 1
+                else:
+                    kept.append(n)
+            if removed > 0 and len(in_range) >= 2:
+                trk.notes = kept
+                needs_stem_rerender = True
+                scope = f"第 {bar_s}–{bar_e} 小节" if bar_s is not None else "全曲"
+                actions_done.append(f"{trk.name}（{scope}）精简 {removed} 个音符")
+
+    if not actions_done:
+        # Queue structured edit request for external AI CLI
+        qpath = sdir / "ai_edits.jsonl"
+        import time
+
+        entry = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "session_id": sid,
+            "track": trk.name,
+            "bar_start": bar_s,
+            "bar_end": bar_e,
+            "prompt": text,
+            "status": "queued",
+        }
+        with qpath.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        store.log_action(sid, req.actor, "ai-edit-queued", entry)
+        return {
+            "ok": True,
+            "status": "queued",
+            "summary": f"已记录指令并排队（{trk.name}），可一键复制给外部 AI CLI 执行",
+            "track_id": trk.id,
+            "track_name": trk.name,
+            "needs_stem_rerender": False,
+        }
+
+    # Save snapshot for instant Undo / A/B compare
+    store.save(proj, push_history=True)
+    summary = "；".join(actions_done)
+    store.log_action(sid, req.actor, "ai-edit", {"prompt": text, "summary": summary, "before": before_state})
+
+    updated_stem: dict[str, Any] | None = None
+    if needs_stem_rerender:
+        wav_path = render_single_dry_stem(proj, trk, sdir)
+        peaks, dur = compute_waveform_peaks(wav_path, bins=120)
+        fname = stem_filename_for(trk)
+        updated_stem = {
+            "track_id": trk.id,
+            "track_name": trk.name,
+            "url": f"/files/{sid}/stems/{fname}",
+            "duration_sec": dur,
+            "mtime": round(wav_path.stat().st_mtime, 3),
+            "peaks": peaks,
+        }
+        await ui_hub.broadcast(
+            {"type": "stem_updated", "session_id": sid, "tracks": [updated_stem], "actor": req.actor}
+        )
+
+    return {
+        "ok": True,
+        "status": "applied",
+        "summary": summary,
+        "track_id": trk.id,
+        "track_name": trk.name,
+        "mixer": trk.mixer.model_dump(),
+        "needs_stem_rerender": needs_stem_rerender,
+        "updated_stem": updated_stem,
+        "can_undo": True,
+    }
+
+
 @app.post("/sessions/{sid}/export-midi")
 def api_export_midi(sid: str) -> dict[str, Any]:
     proj = _get_proj(sid)
@@ -618,12 +846,18 @@ def api_serve_file(sid: str, filename: str) -> FileResponse:
     return FileResponse(str(target))
 
 
+WEB_DIST_DIR = WEB_DIR / "dist"
+if (WEB_DIST_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(WEB_DIST_DIR / "assets")), name="assets")
 if WEB_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
 
 @app.get("/")
 def serve_ui() -> FileResponse:
+    dist_index = WEB_DIST_DIR / "index.html"
+    if dist_index.exists():
+        return FileResponse(str(dist_index))
     index = WEB_DIR / "index.html"
     if not index.exists():
         raise HTTPException(status_code=404, detail="Web UI not built yet")

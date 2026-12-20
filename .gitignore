@@ -13,3 +13,5 @@ sessions/*/*.wav
 sessions/*/*.mp3
 sessions/*/stems/*.wav
 examples/gtsinger_dayu/*.wav
+frontend/node_modules/
+frontend/dist/

@@ -16,5 +16,9 @@
     1. **中文歌声渲染**：优先 **DiffSinger**（吃精确 MIDI/歌词/F0/时长/气声，可插拔声库；**禁用米哈游/原神/星铁等角色声库**，可选独立开源中文声库），保留 `WORLD` 声码器作纯数学 A/B 对照。
     2. **逆向拆歌（音频 → 白盒工程）**：**Demucs** 分轨 + **Basic Pitch** 转 MIDI（默认优先调度 **Windows RTX 5060**，离线回退本地）。
   - 编曲、混音、EQ/压缩/避让/母带仍坚持纯 DSP 可解释管线。
-- **开发计划同步**：每次达成新共识、阶段进展或**冒出有价值的新点子**，主动自动记录到 [`PLAN.md`](PLAN.md)；后期路线调整直接修订 `PLAN.md` 即可。
+- **开发计划同步**：每次达成新共识、与 Codex `gpt-6.3-astra` 商量完、出现阶段进展或**冒出有价值的新点子**，**主动自动同步更新 [`PLAN.md`](PLAN.md)**，无需等用户提醒；后期路线调整直接修订 `PLAN.md` 即可。
+- **乐队重编与跨风格融合原则（Ensemble Re-Orchestration）**：
+  - 绝不只改 GM `program`；坚持**「弹什么（Role） × 谁来弹（Instrument） × 怎么弹（Technique）」三层解耦**（图形学类比：MIDI = OBJ、`MusicIR` = SceneIR、Role = 物体分类、乐器 = Material、演奏法 = Shader、乐队编制 = 渲染风格预设）。
+  - 乐队模板统一以纯数据 JSON 存放在 `presets/ensembles/*.json`，支持丰富的风格家族（交响/史诗电影/室内弦乐/中国风民乐/国风摇滚/日式和风/凯尔特/摇滚/朋克/重金属/后摇/木吉他民谣/爵士三重奏/爵士大乐队/Lo-Fi/Synthwave/8-bit/EDM）及按角色槽位**跨乐队自由混搭融合**。
+  - 所有重编/鼓组生成必须严格读取工程 `time_sig_map`（支持如《星际穿越》`6/8 → 3/8 → 6/8` 变拍），并按段落控制乐手进场顺序，避免全曲从头到尾全乐器齐响。
 - **可插拔架构原则（Pluggable Architecture）**：声库（Qixuan / CHiAKi / 任意 DiffSinger ONNX）、声码器（NSF-HiFiGAN / WORLD）、对齐器（SOFA / Harvest）、效果器与混响预设（dry / room / plate / hall）、音色转换（可选 RVC）以及伴奏音源（SF2 / Chip）均应设计为**可热插拔模块/配置项**，方便零侵入地切换与同条件 A/B 对比。

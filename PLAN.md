@@ -124,6 +124,57 @@ music-studio/
 
 ---
 
+## 8. 现代交互前端与人机共创工作台路线图（`feat/modern-apple-ui`）
+
+> 设计理念：**Apple 极简交互美学 + 「指哪改哪、边听边聊」+ 零点击自动实时/半实时试听**（与 Codex `gpt-6.3-astra` 共同对齐）。
+
+- **技术栈**：`React 19 + TypeScript + Vite + Tailwind CSS + Lucide 图标`，构建产物输出至 `web/dist`，继续由现有 FastAPI Daemon（`:18924`）统一静态托管，零额外常驻进程。
+- **视觉与主题**：Apple App 极简交互（留白、圆角毛玻璃、低门槛语言），原生支持 **暗色 / 亮色双主题一键切换**（持久化于 `localStorage`）。
+- **原生双语 i18n（中 / EN）**：默认简体中文，右上角一键切换 `中 / EN`；中文模式保留英文专业名词（如 `人声 · Vocal`、`空间感 · Reverb`、`节拍速度 · BPM`）。
+- **去独立 AI Tab 的新空间布局（统一主工作台）**：
+  - **创作 · Studio**（默认主画布）：顶部走带 + 中央多轨时间轴/混音/波形（可直接框选小节/轨道浮现 `✦ AI 修改`）+ **底部常驻一行轻对话输入框**（自动继承当前选中轨道/小节标签，可删除）。
+  - **声音 · Sound**（按需展开的音色与棚感检查器，默认 **东方栀子 Era `soft` + `studio_raw`/`studio_ballad`**）。
+  - **工程 · Project**（作品信息、历史版本与高质量导出）。
+  - WebSocket 日志、原始 `MusicIR JSON` 与开发者诊断折叠收纳，不再独占用户主导航。
+- **自动实时 / 半实时试听（三级音频架构）**：
+  - **L0 真正实时混音（Web Audio API，`< 30ms`）**：前端加载对齐的干声 Stems，推子直接驱动 `GainNode` / `StereoPannerNode` / `Convolver`（音量 / 声像 / Mute / Solo / Loop / Reverb 即拖即听，后端异步落盘）。
+  - **L1 自动局部重渲染（FluidSynth，后台防抖 `300ms`）**：改音符/和弦/节奏时仅重渲染受影响轨道，通过 `/ws/ui` 通知前端下载并在节拍边界交叉淡化热替换，全程不停播。
+  - **L2 人声异步更新（DiffSinger ONNX 独立 Worker）**：模型常驻、按乐句缓存，计算期间继续播放旧人声并温和提示「人声更新中」，绝不阻塞主流程。
+  - **预览 vs 导出分离**：实时预览（`Preview`，默认自动开启 `Auto`）与高质量完整 DSP 母带导出（`Export`）并行。
+- **关键体验闭环**：
+  - **选区即上下文**：框选浮现 `[▶ 试听选区] [↻ 循环] [✦ AI 修改] [💬 留言]`。
+  - **AI 修改永远可一键同响度 A/B 对比**：默认试听 B 版，`A 原版 / B 修改版` 保持播放位置无缝切换 + `[保留] / [撤销]`。
+  - **状态直接画在音乐上**：正在处理/正在生成/新旧波形高亮均直接在时间轴呈现，拒绝全屏 Loading。
+- **分阶段实施（Git 分支 `feat/modern-apple-ui`）**：
+  - **Phase A（已完成）**：React + Vite + TS + Tailwind 脚手架、原生双语 i18n、亮暗双主题、基础壳与 `/ws/ui` 兼容。
+  - **B1 + B2 + B3（优先最小惊艳闭环）**：干声 Stems + Web Audio 多轨实时播放引擎（L0）、时间轴/选区/Loop + 底部常驻 AI 输入框、后台自动防抖分轨渲染与热替换（L1）。
+  - **B4 + B5 + B6**：快照与同响度 A/B 一键对比 + 撤销事务、DiffSinger 常驻 Worker 异步乐句缓存（L2）、小节级增量渲染与预览/导出听感对齐。
+  - **验收场景**：打开曲子 → 首次点播放 → 拖低钢琴/Solo 弦乐立刻生效 → 框选副歌循环 → 底部说「钢琴少一点」→ 播放不中断自动热替换 → 一键 A/B 对比，全程无需点一次 Render & Export。
+
+---
+
+## 9. 乐队重编与跨风格融合引擎（Ensemble Re-Orchestration & Fusion）
+
+> 设计理念（与 Codex `gpt-6.3-astra` 共同对齐）：**「弹什么（Role） × 谁来弹（Instrument） × 怎么弹（Technique）」三层解耦**。用图形学类比：原始 MIDI = OBJ 网格，`MusicIR` = SceneIR，Role Layer = 物体分类，乐器 = Material，演奏法转译 = Shader，乐队编制 = 场景风格预设（写实/水墨/赛博朋克）。
+
+- **为什么不能只改 GM Program**：乐器不只是音色不同，演奏动作完全不同（钢琴快音直接换小提琴会碎、换失真吉他会糊、换圆号会假）。
+- **以《Interstellar - Cornfield Chase》为首发标杆**：
+  - 实查原始工程仅 2 轨钢琴（`Piano` 802 notes + `Sound 2` 509 notes，均 `ch=0, prog=0`），且**含变拍 `time_sig_map`（`6/8` → `3/8` → `6/8`）**，所有鼓组与演奏法必须读取 `time_sig_map` 而非写死固定拍号。
+- **核心流水线（纯白盒算法 + SoundFont/DSP）**：
+  1. **声部自动拆解（Voice Separation → Role Layer）**：将生肉钢琴拆成 `lead`（主旋律）/ `arp`（流动琶音）/ `bass`（低音地基）/ `harmony`（和声长音）/ `rhythm`（节奏骨架），采用连续性/多特征评分（避免把琶音顶音误判为主旋律）。
+  2. **可扩展乐队编制库（`presets/ensembles/*.json`，6 大家族 18+ 模板，零改代码扩充）**：
+     - **交响管弦（Orchestral）**：`symphony`（大编制交响乐队）、`chamber_strings`（室内弦乐四重奏）、`cinematic_trailer`（史诗电影预告片：铜管+低音弦+合唱+巨鼓）
+     - **国风与世界民族（Traditional & World）**：`chinese_traditional`（中国风民乐团：二胡/古筝/竹笛/琵琶/笙/大鼓）、`guofeng_rock`（国风摇滚）、`japanese_wagakki`（日式和风：三味线/尺八/筝/太鼓）、`celtic_folk`（凯尔特民谣：小提琴/长笛/竖琴/手鼓）
+     - **摇滚与流行（Rock / Pop / Indie）**：`rock_band`（经典摇滚）、`punk_band`（高速朋克）、`metal_band`（重金属：失真双吉他+双踩底鼓）、`post_rock`（后摇：延音清音吉他渐强+氛围弦乐）、`acoustic_folk`（木吉他民谣）
+     - **爵士与复古（Jazz / Retro）**：`jazz_trio`（爵士三重奏）、`big_band`（爵士大乐队）、`lofi_hiphop`（Lo-Fi Chillhop）
+     - **电子与游戏（Electronic / Game）**：`synthwave_80s`（80s 合成器浪潮）、`chiptune_8bit`（8-bit 复古乐队）、`edm_festival`（电子舞曲）
+     - **跨界融合（Cross-Style Fusion）**：`fusion_erhu_symph_rock`（二胡主旋律 + 古筝琶音 + 交响弦乐 + 摇滚鼓）+ **完全自由按槽位混搭（Custom Slots）**
+     - *首发 MVP 优先实测渲染*：`symphony` / `chinese_traditional` / `rock_band` / `punk_band` / `cinematic_trailer` / `jazz_trio` / `synthwave_80s` / `guofeng_rock`（8 套鲜明对比 + 自由混搭槽位）。
+  3. **演奏法转译（Idiomatic Rewrite）**：根据乐器自动做强力和弦 / 八分扫弦 / 长音铺底 / 滑音润饰 / 变拍适配鼓组，并按段落控制进场顺序（禁止全曲从头到尾全乐器齐响）。
+  4. **统一试听与 A/B 验收**：6 个版本（原曲 + 交响 + 民乐 + 摇滚 + 朋克 + 融合）同起点、同响度（`±0.5 LU`），接入 Studio UI 一键切换与自由混搭槽位，在独立 Git 分支实验通过后再合并。
+
+---
+
 ## 6. 变更记录
 
 - `2026-12-20`：完成 `/grill-me` 需求对齐与 Codex 架构咨询，确立「纯传统数学 DSP（零神经网络）+ 多轨 MIDI/库乐队接力 + 6 大风格预设 + 轻量 Web 试听 UI」v1 方案。
@@ -145,3 +196,6 @@ music-studio/
 - `2026-12-20`：完成抒情流行标准混音精修 **`dfzz_soft_fullmix_v2.mp3`**（[render_dayu_dfzz_mix_v2.py](examples/render_dayu_dfzz_mix_v2.py)）：原唱包络跟随自然收弱“淹没”尾音（`7.0–7.5s` RMS `0.113 → 0.083`）+ 移除回声 + `45ms` 预延迟 + `17%` 湿声 + **`-4.5 dB` 混响避让（Ducking）**。
 - `2026-12-20`：**用户试听确认通过！** 纯净近麦录音棚原声 `dfzz_soft_studio_raw.mp3`（原唱包络跟随 + `80 Hz` HPF + `+1.8 dB @ 250 Hz` 胸腔暖感，零混响零回声）获得满意验收，正式确立 **`东方栀子 Era soft` + 原唱蓝图 + 韵母卡拍锚定 + `studio_raw`/`studio_ballad`** 为当前 `music-studio` 默认白盒人声基准。
 - `2026-12-20`：正式收编 **`engine/synth_vocal_diffsinger.py`** 与 **`engine/vocal_fx.py`**（新增 `studio_raw` / `studio_ballad` / 参考包络跟随 / 混响避让）；升级 **现代模块化 Web UI**（`web/styles.css` + `web/store.js` + `web/app.js` 4 标签：Mixer / MusicIR / Voicebanks & FX / AI Control & Logs），新增 **实时 AI 控制总线**（`WebSocket /ws/ui` + `POST /ai/ui-command` + `GET /ai/ui-state` + CLI `ui-cmd`/`ui-state` + MCP `music_ui_control`/`music_ui_state` + `window.__MUSIC_STUDIO_AI__`）。
+- `2026-12-20`：完成现代前端重构 `/grill-me` 对齐，确立 `feat/modern-apple-ui` 三阶段路线图：**React 19 + TS + Vite + Tailwind**、Apple 极简交互 + **暗色/亮色双主题**、原生 **中 / EN 双语 i18n（中文保留英文专业名词）**、「人看人话、AI 看结构」4 入口布局、可交互波形与 Canvas 钢琴卷帘，以及**可插拔 AI 执行器**（在 UI 中选中轨道/小节直接呼叫外部 AI CLI 或队列修改并自动刷新）。
+- `2026-12-20`：在分支 `feat/modern-apple-ui` 完成 **Phase A**：落地 `frontend/`（React 19 + TS + Vite + Tailwind v4 + Lucide）、构建至 `web/dist` 并由 `engine/daemon.py` 直接托管；完成 **亮暗双主题**、**原生中/EN 双语 i18n（中文带英文术语）**、Apple 极简 4 入口布局（作品总览 / 声音与混音 / 人声与音色 / AI 协同与诊断），完整兼容 `/ws/ui` 与 `window.__MUSIC_STUDIO_AI__`；Playwright 4 视图双语双主题截屏验收零报错，`pytest -q` 全绿。
+- `2026-12-20`：与 `gpt-6.3-astra` 商量并落地 **B1 + B2 + B3 实时共创最小闭环**（分支 `feat/modern-apple-ui`）：① 新增 [engine/preview/stem_renderer.py](engine/preview/stem_renderer.py) 与 `/sessions/{sid}/stems`、`/sessions/{sid}/preview/render`、`/sessions/{sid}/ai-edit` 接口（支持干声波形峰值、L1 单轨热更新广播与可撤销快照）；② 新增 Web Audio L0 零延迟多轨引擎 [AudioEngine.ts](frontend/src/audio/AudioEngine.ts)（实时 Gain/Pan/Mute/Solo/Reverb Send/Loop/热替换不停播）；③ 去掉独立 AI Tab，重构为「**创作 · Studio / 声音 · Sound / 工程 · Project**」，落地可框选多轨波形时间轴（`Timeline.tsx`）、浮动选区工具条、底部常驻上下文 AI 输入框（`AIComposer.tsx`）与 **自动试听 + 一键 A/B 对比条**；Playwright 验证 5 条干声加载、AI 指令自动生效、自动播放与 A/B 条零报错通过，`pytest -q` 全绿。
