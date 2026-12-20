@@ -210,6 +210,13 @@ def music_check(session_id: str) -> dict[str, Any]:
 
 
 @mcp.tool()
+def music_get_ir(session_id: str) -> dict[str, Any]:
+    """Extract compact semantic MusicIR (roles, active bars, chords, EQ slots, clash warnings) for LLM editing."""
+    ensure_daemon()
+    return http_json("GET", f"/sessions/{session_id}/ir")
+
+
+@mcp.tool()
 def music_render(session_id: str, export_mp3: bool = True, export_visuals: bool = True) -> dict[str, Any]:
     """Render stems, master WAV/MP3, GarageBand-compatible project.mid, and piano-roll/spectrum PNG previews."""
     ensure_daemon()

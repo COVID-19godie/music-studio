@@ -1,0 +1,11 @@
+{"ts": "2026-12-20T01:14:30.130715+00:00", "actor": "cli", "action": "init", "ok": true, "note": "", "payload": {"session_id": "demo_jiangnan_v2_clean", "title": "Jiangnan Moon B (MusicIR Clean Mix)", "style": "chinese_traditional", "bpm": 76.0, "key": "G", "scale": "pentatonic_major", "actor": "cli"}}
+{"ts": "2026-12-20T01:14:30.200365+00:00", "actor": "cli", "action": "add-chords", "ok": true, "note": "", "payload": {"track": "Guzheng", "chords": ["G", "Em7"], "added": 20}}
+{"ts": "2026-12-20T01:14:30.270891+00:00", "actor": "cli", "action": "add-chords", "ok": true, "note": "", "payload": {"track": "Guzheng", "chords": ["Cadd9", "Dsus4"], "added": 16}}
+{"ts": "2026-12-20T01:14:30.343202+00:00", "actor": "cli", "action": "add-chords", "ok": true, "note": "", "payload": {"track": "Strings_Pad", "chords": ["G", "Em7", "Cadd9", "Dsus4"], "added": 14}}
+{"ts": "2026-12-20T01:14:30.416383+00:00", "actor": "cli", "action": "add-melody", "ok": true, "note": "", "payload": {"track": "Dizi", "added": 7}}
+{"ts": "2026-12-20T01:14:30.569191+00:00", "actor": "cli", "action": "add-drums", "ok": true, "note": "", "payload": {"track": "Percussion", "pattern": "chinese_perc", "added": 28}}
+{"ts": "2026-12-20T01:14:30.643884+00:00", "actor": "cli", "action": "set-mixer", "ok": true, "note": "", "payload": {"track": "Guzheng", "volume": 0.78, "pan": -0.25, "mute": null, "solo": null, "reverb": 0.3, "actor": "cli"}}
+{"ts": "2026-12-20T01:14:30.715457+00:00", "actor": "cli", "action": "set-mixer", "ok": true, "note": "", "payload": {"track": "Dizi", "volume": 0.92, "pan": 0.12, "mute": null, "solo": null, "reverb": 0.38, "actor": "cli"}}
+{"ts": "2026-12-20T01:14:30.787964+00:00", "actor": "cli", "action": "set-mixer", "ok": true, "note": "", "payload": {"track": "Strings_Pad", "volume": 0.34, "pan": 0.0, "mute": null, "solo": null, "reverb": 0.48, "actor": "cli"}}
+{"ts": "2026-12-20T01:14:30.858411+00:00", "actor": "cli", "action": "set-mixer", "ok": true, "note": "", "payload": {"track": "Percussion", "volume": 0.36, "pan": 0.25, "mute": null, "solo": null, "reverb": 0.22, "actor": "cli"}}
+{"ts": "2026-12-20T01:14:34.980847+00:00", "actor": "cli", "action": "render", "ok": true, "note": "", "payload": {"duration_sec": 15.147, "warnings": []}}

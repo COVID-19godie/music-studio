@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from engine.diagnostics import diagnose_project
+from engine.music_ir import extract_music_ir
 from engine.midi_io import export_midi, import_midi
 from engine.mixer import render_project
 from engine.project import CCEvent, NoteEvent, Project, TempoEvent, TimeSignatureEvent, Track
@@ -438,6 +439,13 @@ def api_tempo_map(sid: str, req: SetTempoMapReq) -> dict[str, Any]:
 def api_check(sid: str) -> dict[str, Any]:
     proj = _get_proj(sid)
     return diagnose_project(proj)
+
+
+@app.get("/sessions/{sid}/ir")
+def api_get_ir(sid: str) -> dict[str, Any]:
+    """Return compact semantic MusicIR (SceneIR for music) for LLM reasoning & editing."""
+    proj = _get_proj(sid)
+    return extract_music_ir(proj)
 
 
 @app.post("/sessions/{sid}/export-midi")
