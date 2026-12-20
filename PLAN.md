@@ -140,3 +140,5 @@ music-studio/
 - `2026-12-20`：落实「韵母卡拍锚定」+「去沙哑（气声 `-10 dB`）」+「克制混响 + 可插拔架构」共识；启动下载成熟中文多语种声库 **`CHiAKi`（`chiakic/chiaki-diffsinger`）** 进行同条件 A/B 对比。
 - `2026-12-20`：落地可插拔模块 [`engine/voicebanks.py`](engine/voicebanks.py)（自动扫描发现 `chiaki` 与 `qixuan`）与 [`engine/vocal_fx.py`](engine/vocal_fx.py)（`dry` / `intimate_room` / `vocal_plate` / `ballad_hall`）；完成 **《大鱼》同调同蓝图同混响 `Qixuan` vs `CHiAKi` 对比渲染**（`CHiAKi` 全程仅 **8 秒**，中低音胸腔共鸣明显更厚实成熟）。
 - `2026-12-20`：将 `feat/diffsinger-openutau-onnx`（含 `feat/musicir-mix-ab`）正式合并回 **`main`**，并在 `daemon.py` / `music_cli.py` / `music_mcp.py` 暴露 `/voicebanks` 与 `/fx-presets` 可插拔槽位接口（预留 `openutau` / `synthesizer_v` / `ace_studio` / `rvc`）。
+- `2026-12-20`：按「禁用米哈游/原神/星铁」规则排查独立中文声库：`Ria v0.4-tpse` 已下载并被 `voicebanks.py` 自动发现，但实查其 `dsdict.yaml` 为粤语为主（缺普通话音素 `sheng/jiang/ye/mu/shen/yan`）；后续推荐人工从网盘放入 **姜柯 JiangKe**（男声/中性）或 **东方栀子 Era/Nectar**（女声）至 `voicebanks/` 即插即用。
+- `2026-12-20`：通过官方 Google Drive 下载并接入 **`东方栀子 Era 26.10.13`**（688 MB，非米哈游原生中文，`normal`/`soft`/`shallow` 3 种音色，**零改动自动被 `voicebanks.py` 发现**），在《大鱼》同蓝图+克制 `vocal_plate` 下 21 秒完成渲染并亲耳听验——咬字纯正、中低音空灵温润，`dfzz_soft_plate.mp3` 为当前最佳成品。
