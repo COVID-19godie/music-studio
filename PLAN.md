@@ -118,3 +118,5 @@ music-studio/
 - `2026-12-20`：补充非神经歌声转换调研结论（与 Codex 交叉分析 VocaListener / Sinsy / Sprocket / WORLD / kNN-VC），新增可选 Phase 6 `svc_classical_lab` 实验路线。
 - `2026-12-20`：在分支 `feat/musicir-mix-ab` 落地 **`MusicIR` 语义提取（`engine/music_ir.py`）** + **纯 DSP 混音/母带链（`engine/dsp_chain.py`：分频 EQ 避让、压缩、动态主奏 Ducking、RMS 归一化软限幅）**，并生成 `demo_jiangnan` vs `demo_jiangnan_v2_clean` 同流程 A/B 对比成品；新增 `PROJECT_MEMORY.md` 与 `AGENTS.md`。
 - `2026-12-20`：音源升级至 **206 MB `MuseScore_General.sf2`**（`engine/synth_sf2.py` 自动优先选择）；修复 `engine/midi_io.py` 中文轨道名 `latin-1` 编码报错；完成两首高质量样片渲染：《星际穿越 · Cornfield Chase》（真实开源 MIDI，1,311 音符，`128.6s`）与《渔舟唱晚》（D 宫五声多段 Rubato/刮奏/摇指/竹笛呼应，`39.2s`）。
+- `2026-12-20`：修复 FluidSynth 默认双重混响/合唱导致发糊的问题（`-R 0 -C 0` + 短早期反射 + 低中频去闷 + 高频提亮）；安装 **OpenUtau 0.1.576** + 中文 CVVC 声库 **`hitsuboku-kumi-chn`**（A3/D4/A4/D5），用纯数学 **WORLD 声码器（零神经网络）** 成功合成真唱中文歌词的《茉莉花》试听成品。
+- `2026-12-20`：`/grill-me` 达成新架构共识：**拒绝黑盒端到端（Suno/Udio），拥抱「白盒可控」神经组件**。优先级：① **DiffSinger 中文歌声**（双分支：`feat/diffsinger-openutau-onnx` 本地 MacBook 秒级推理 + `feat/diffsinger-pytorch-lab` 独立 PyTorch / RTX 5060 实验），保留 `WORLD` 作纯数学对照；② **Demucs + Basic Pitch 逆向拆歌**（优先调度 Windows RTX 5060，离线回退本地）。

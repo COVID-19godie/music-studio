@@ -10,5 +10,10 @@
   - 混音师（Mixing Engineer）：按声部分配频段槽位（低/中/中高频避让）、声像（Pan）、动态避让。
   - 母带师（Mastering Engineer）：同响度校准、软限幅防削波。
 - **实验路线规范**：大胆开 Git 分支试验（如 `feat/musicir-mix-ab`），保留同响度 A/B 试听成品，效果确实更好再合并回 `main`。
-- **引擎偏好**：优先纯传统数学 DSP / 开源 MIDI 引擎（零神经网络）；若某环节（如复杂混音分轨）纯算法确实弱于开源神经工具，必须诚实说明边界。
+- **引擎原则（拒绝黑盒端到端，拥抱「白盒可控」神经组件）**：
+  - 坚决拒绝 Suno/Udio 式端到端黑盒生成；保留 `MusicIR` + `project.json` + `.mid` + 分轨 Stems 的 100% 白盒可编辑工程。
+  - **允许在传统数学撞墙的环节接入白盒神经组件**：
+    1. **中文歌声渲染**：优先 **DiffSinger**（吃精确 MIDI/歌词/F0/时长/气声，双分支实验：`feat/diffsinger-openutau-onnx` 本地 OpenUtau ONNX + `feat/diffsinger-pytorch-lab` 独立 PyTorch），保留 `WORLD` 声码器作纯数学 A/B 对照。
+    2. **逆向拆歌（音频 → 白盒工程）**：**Demucs** 分轨 + **Basic Pitch** 转 MIDI（默认优先调度 **Windows RTX 5060**，离线回退本地）。
+  - 编曲、混音、EQ/压缩/避让/母带仍坚持纯 DSP 可解释管线。
 - **开发计划同步**：每次达成新共识或阶段进展，同步更新 [`PLAN.md`](PLAN.md)。
