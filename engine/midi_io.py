@@ -29,6 +29,12 @@ def _abs_to_delta(events: list[tuple[int, int, mido.Message]]) -> list[mido.Mess
     return out
 
 
+def _midi_safe_name(text: str) -> str:
+    """SMF track_name expects latin-1; replace non-latin-1 characters safely."""
+    safe = text.encode("latin-1", errors="ignore").decode("latin-1").strip()
+    return safe or "Track"
+
+
 def export_midi(
     project: Project,
     out_path: Path,
@@ -41,7 +47,7 @@ def export_midi(
 
     # Track 0: conductor track (title, tempo map, time signatures)
     meta_events: list[tuple[int, int, mido.Message]] = [
-        (0, 0, mido.MetaMessage("track_name", name=project.title, time=0))
+        (0, 0, mido.MetaMessage("track_name", name=_midi_safe_name(project.title), time=0))
     ]
     for te in project.tempo_map:
         meta_events.append(
@@ -73,7 +79,7 @@ def export_midi(
 
         ch = 9 if trk.type == "drums" else trk.channel
         evs: list[tuple[int, int, mido.Message]] = [
-            (0, 0, mido.MetaMessage("track_name", name=trk.name, time=0)),
+            (0, 0, mido.MetaMessage("track_name", name=_midi_safe_name(trk.name), time=0)),
         ]
         # Store channel & program (for GM instruments and drum kit)
         evs.append(

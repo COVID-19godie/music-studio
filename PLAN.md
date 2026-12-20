@@ -117,3 +117,4 @@ music-studio/
 - `2026-12-20`：完成 `/grill-me` 需求对齐与 Codex 架构咨询，确立「纯传统数学 DSP（零神经网络）+ 多轨 MIDI/库乐队接力 + 6 大风格预设 + 轻量 Web 试听 UI」v1 方案。
 - `2026-12-20`：补充非神经歌声转换调研结论（与 Codex 交叉分析 VocaListener / Sinsy / Sprocket / WORLD / kNN-VC），新增可选 Phase 6 `svc_classical_lab` 实验路线。
 - `2026-12-20`：在分支 `feat/musicir-mix-ab` 落地 **`MusicIR` 语义提取（`engine/music_ir.py`）** + **纯 DSP 混音/母带链（`engine/dsp_chain.py`：分频 EQ 避让、压缩、动态主奏 Ducking、RMS 归一化软限幅）**，并生成 `demo_jiangnan` vs `demo_jiangnan_v2_clean` 同流程 A/B 对比成品；新增 `PROJECT_MEMORY.md` 与 `AGENTS.md`。
+- `2026-12-20`：音源升级至 **206 MB `MuseScore_General.sf2`**（`engine/synth_sf2.py` 自动优先选择）；修复 `engine/midi_io.py` 中文轨道名 `latin-1` 编码报错；完成两首高质量样片渲染：《星际穿越 · Cornfield Chase》（真实开源 MIDI，1,311 音符，`128.6s`）与《渔舟唱晚》（D 宫五声多段 Rubato/刮奏/摇指/竹笛呼应，`39.2s`）。
