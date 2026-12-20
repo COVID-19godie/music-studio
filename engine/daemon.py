@@ -1,11 +1,12 @@
 """Local HTTP daemon for Music Studio (mirroring Brush's daemon architecture)."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -28,7 +29,42 @@ WEB_DIR = ROOT_DIR / "web"
 SESSIONS_ROOT = Path(os.environ.get("MUSIC_SESSIONS_DIR", str(ROOT_DIR / "sessions"))).resolve()
 store = SessionStore(SESSIONS_ROOT)
 
-app = FastAPI(title="Music Studio Daemon", version="0.1.0")
+app = FastAPI(title="Music Studio Daemon", version="0.2.0")
+
+
+# ---------- Real-Time AI UI Control Hub (WebSocket + HTTP) ----------
+class UIHub:
+    def __init__(self) -> None:
+        self.clients: list[WebSocket] = []
+        self.last_state: dict[str, Any] = {
+            "session_id": None,
+            "active_tab": "mixer",
+            "playing": False,
+            "current_time": 0.0,
+            "voicebank": "dongfangzhizi_era_diffsinger_ce_26.10.13",
+            "speaker_mode": "soft",
+            "fx_preset": "studio_raw",
+        }
+        self.history: list[dict[str, Any]] = []
+
+    async def broadcast(self, cmd: dict[str, Any]) -> int:
+        self.history.append(cmd)
+        self.history = self.history[-50:]
+        dead: list[WebSocket] = []
+        sent = 0
+        for ws in self.clients:
+            try:
+                await ws.send_json(cmd)
+                sent += 1
+            except Exception:
+                dead.append(ws)
+        for ws in dead:
+            if ws in self.clients:
+                self.clients.remove(ws)
+        return sent
+
+
+ui_hub = UIHub()
 
 
 # ---------- Request Schemas ----------
@@ -211,6 +247,71 @@ def api_voicebanks() -> dict[str, Any]:
 @app.get("/fx-presets")
 def api_fx_presets() -> dict[str, Any]:
     return {"fx_presets": list_fx_presets()}
+
+
+class UICommandReq(BaseModel):
+    action: str = Field(description="switch_session|show_tab|play|pause|seek|set_voicebank|set_fx_preset|highlight_track|toast|refresh")
+    payload: dict[str, Any] = Field(default_factory=dict)
+    actor: str = "ai"
+
+
+@app.post("/ai/ui-command")
+async def api_ui_command(req: UICommandReq) -> dict[str, Any]:
+    """Send a real-time control command to all connected Music Studio Web UI tabs."""
+    cmd = {"type": "ui_command", "action": req.action, "payload": req.payload, "actor": req.actor}
+    sent = await ui_hub.broadcast(cmd)
+    return {"ok": True, "delivered_tabs": sent, "command": cmd}
+
+
+@app.get("/ai/ui-state")
+def api_ui_state() -> dict[str, Any]:
+    """Inspect the latest UI state reported by the open Music Studio frontend."""
+    return {
+        "connected_tabs": len(ui_hub.clients),
+        "state": ui_hub.last_state,
+        "recent_commands": ui_hub.history[-15:],
+    }
+
+
+@app.post("/ai/ui-state")
+def api_post_ui_state(state: dict[str, Any]) -> dict[str, Any]:
+    ui_hub.last_state.update(state)
+    return {"ok": True, "state": ui_hub.last_state}
+
+
+@app.websocket("/ws/ui")
+async def ws_ui(websocket: WebSocket) -> None:
+    await websocket.accept()
+    ui_hub.clients.append(websocket)
+    await websocket.send_json({"type": "hello", "state": ui_hub.last_state, "recent_commands": ui_hub.history[-10:]})
+    try:
+        while True:
+            raw = await websocket.receive_text()
+            try:
+                msg = json.loads(raw)
+                if msg.get("type") == "state_update" and isinstance(msg.get("state"), dict):
+                    ui_hub.last_state.update(msg["state"])
+            except Exception:
+                continue
+    except WebSocketDisconnect:
+        if websocket in ui_hub.clients:
+            ui_hub.clients.remove(websocket)
+
+
+@app.get("/sessions/{sid}/logs")
+def api_session_logs(sid: str, limit: int = 40) -> dict[str, Any]:
+    lp = store.log_path(sid)
+    if not lp.exists():
+        return {"logs": []}
+    lines = lp.read_text(encoding="utf-8").splitlines()[-max(1, limit) :]
+    items: list[dict[str, Any]] = []
+    for ln in lines:
+        try:
+            items.append(json.loads(ln))
+        except Exception:
+            continue
+    items.reverse()
+    return {"logs": items}
 
 
 @app.get("/sessions")

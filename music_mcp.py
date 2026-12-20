@@ -224,6 +224,20 @@ def music_get_ir(session_id: str) -> dict[str, Any]:
 
 
 @mcp.tool()
+def music_ui_control(action: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Control the open Music Studio Web UI in real time (switch_session, show_tab, play, pause, seek, set_voicebank, set_fx_preset, highlight_track, toast, refresh)."""
+    ensure_daemon()
+    return http_json("POST", "/ai/ui-command", {"action": action, "payload": payload or {}, "actor": "mcp"})
+
+
+@mcp.tool()
+def music_ui_state() -> dict[str, Any]:
+    """Inspect the live Music Studio Web UI state (connected tabs, active session/tab, playback position, voicebank, FX)."""
+    ensure_daemon()
+    return http_json("GET", "/ai/ui-state")
+
+
+@mcp.tool()
 def music_render(session_id: str, export_mp3: bool = True, export_visuals: bool = True) -> dict[str, Any]:
     """Render stems, master WAV/MP3, GarageBand-compatible project.mid, and piano-roll/spectrum PNG previews."""
     ensure_daemon()

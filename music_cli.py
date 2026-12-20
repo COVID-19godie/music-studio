@@ -156,6 +156,12 @@ def main() -> None:
     p_ir = sub.add_parser("ir")
     p_ir.add_argument("session")
 
+    p_ui = sub.add_parser("ui-cmd")
+    p_ui.add_argument("action", help="switch_session|show_tab|play|pause|seek|set_voicebank|set_fx_preset|highlight_track|toast|refresh")
+    p_ui.add_argument("--payload", default="{}")
+
+    sub.add_parser("ui-state")
+
     p_exp = sub.add_parser("export-midi")
     p_exp.add_argument("session")
 
@@ -217,6 +223,10 @@ def main() -> None:
         _print(http_json("GET", f"/sessions/{args.session}/check"))
     elif args.cmd == "ir":
         _print(http_json("GET", f"/sessions/{args.session}/ir"))
+    elif args.cmd == "ui-cmd":
+        _print(http_json("POST", "/ai/ui-command", {"action": args.action, "payload": json.loads(args.payload), "actor": "cli"}))
+    elif args.cmd == "ui-state":
+        _print(http_json("GET", "/ai/ui-state"))
     elif args.cmd == "export-midi":
         _print(http_json("POST", f"/sessions/{args.session}/export-midi"))
     elif args.cmd == "render":
