@@ -173,6 +173,7 @@ def extract_role_layers(project: Project, bars: list[BarSpan]) -> dict[str, list
     bass: list[NoteEvent] = []
 
     prev_lead_pitch: int | None = None
+    last_arp_t = -99.0
     for bar in bars:
         bn = [n for n in all_notes if bar.start_beat - 1e-3 <= n.start_beat < bar.end_beat - 1e-3]
         if not bn:
@@ -238,7 +239,7 @@ def extract_role_layers(project: Project, bars: list[BarSpan]) -> dict[str, list
             t += step
 
         # Arp: clean, EXCLUSIVE monophonic flow (never duplicates lead or stacks thick chord clusters!)
-        last_arp_t = -99.0
+        # Note: last_arp_t is tracked ACROSS bar boundaries so beats never rush/stutter at bar lines.
         for n in bn:
             if n.pitch < 52:
                 continue
