@@ -13,7 +13,7 @@
 - **引擎原则（拒绝黑盒端到端，拥抱「白盒可控」神经组件）**：
   - 坚决拒绝 Suno/Udio 式端到端黑盒生成；保留 `MusicIR` + `project.json` + `.mid` + 分轨 Stems 的 100% 白盒可编辑工程。
   - **允许在传统数学撞墙的环节接入白盒神经组件**：
-    1. **中文歌声渲染**：优先 **DiffSinger**（吃精确 MIDI/歌词/F0/时长/气声，双分支实验：`feat/diffsinger-openutau-onnx` 本地 OpenUtau ONNX + `feat/diffsinger-pytorch-lab` 独立 PyTorch），保留 `WORLD` 声码器作纯数学 A/B 对照。
+    1. **中文歌声渲染**：优先 **DiffSinger**（吃精确 MIDI/歌词/F0/时长/气声，可插拔声库；**禁用米哈游/原神/星铁等角色声库**，可选独立开源中文声库），保留 `WORLD` 声码器作纯数学 A/B 对照。
     2. **逆向拆歌（音频 → 白盒工程）**：**Demucs** 分轨 + **Basic Pitch** 转 MIDI（默认优先调度 **Windows RTX 5060**，离线回退本地）。
   - 编曲、混音、EQ/压缩/避让/母带仍坚持纯 DSP 可解释管线。
 - **开发计划同步**：每次达成新共识、阶段进展或**冒出有价值的新点子**，主动自动记录到 [`PLAN.md`](PLAN.md)；后期路线调整直接修订 `PLAN.md` 即可。
