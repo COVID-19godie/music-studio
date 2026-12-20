@@ -15,57 +15,69 @@ from scipy.signal import butter, sosfilt
 # Per-role default EQ & dynamics profile (think: "mixing engineer preset")
 ROLE_MIX_PROFILES: dict[str, dict[str, float]] = {
     "lead": {
-        "hpf_hz": 240.0,
-        "lpf_hz": 11000.0,
+        "hpf_hz": 200.0,
+        "lpf_hz": 16500.0,
         "mid_dip_hz": 0.0,
         "mid_dip_db": 0.0,
-        "comp_thresh": 0.35,
-        "comp_ratio": 2.4,
+        "air_boost_hz": 3800.0,
+        "air_boost_db": 2.6,
+        "comp_thresh": 0.38,
+        "comp_ratio": 2.0,
         "duck_db": 0.0,
     },
     "vocal": {
-        "hpf_hz": 180.0,
-        "lpf_hz": 8500.0,
+        "hpf_hz": 170.0,
+        "lpf_hz": 14000.0,
         "mid_dip_hz": 0.0,
         "mid_dip_db": 0.0,
-        "comp_thresh": 0.30,
-        "comp_ratio": 2.8,
+        "air_boost_hz": 3500.0,
+        "air_boost_db": 2.2,
+        "comp_thresh": 0.32,
+        "comp_ratio": 2.6,
         "duck_db": 0.0,
     },
     "accompaniment": {
-        "hpf_hz": 180.0,
-        "lpf_hz": 7500.0,
-        "mid_dip_hz": 1600.0,   # Carve room for lead/vocal presence
-        "mid_dip_db": -4.0,
-        "comp_thresh": 0.38,
-        "comp_ratio": 2.0,
-        "duck_db": 2.2,
+        "hpf_hz": 145.0,
+        "lpf_hz": 15000.0,
+        "mid_dip_hz": 340.0,    # Trim boxy low-mid mud instead of dulling highs
+        "mid_dip_db": -2.8,
+        "air_boost_hz": 4500.0,
+        "air_boost_db": 2.0,
+        "comp_thresh": 0.42,
+        "comp_ratio": 1.8,
+        "duck_db": 1.8,
     },
     "pad": {
-        "hpf_hz": 220.0,
-        "lpf_hz": 4800.0,       # Warm, tucked behind melody
-        "mid_dip_hz": 1400.0,
-        "mid_dip_db": -5.5,
+        "hpf_hz": 240.0,
+        "lpf_hz": 7200.0,
+        "mid_dip_hz": 420.0,
+        "mid_dip_db": -4.0,
+        "air_boost_hz": 0.0,
+        "air_boost_db": 0.0,
         "comp_thresh": 0.36,
-        "comp_ratio": 2.2,
-        "duck_db": 4.2,
+        "comp_ratio": 2.0,
+        "duck_db": 3.8,
     },
     "bass": {
-        "hpf_hz": 42.0,
-        "lpf_hz": 650.0,
+        "hpf_hz": 38.0,
+        "lpf_hz": 900.0,
         "mid_dip_hz": 0.0,
         "mid_dip_db": 0.0,
+        "air_boost_hz": 0.0,
+        "air_boost_db": 0.0,
         "comp_thresh": 0.35,
-        "comp_ratio": 3.0,
+        "comp_ratio": 2.8,
         "duck_db": 0.0,
     },
     "percussion": {
-        "hpf_hz": 70.0,
-        "lpf_hz": 9000.0,
-        "mid_dip_hz": 0.0,
-        "mid_dip_db": 0.0,
+        "hpf_hz": 65.0,
+        "lpf_hz": 14000.0,
+        "mid_dip_hz": 380.0,
+        "mid_dip_db": -2.0,
+        "air_boost_hz": 5500.0,
+        "air_boost_db": 1.8,
         "comp_thresh": 0.32,
-        "comp_ratio": 3.2,
+        "comp_ratio": 2.8,
         "duck_db": 0.0,
     },
 }
@@ -134,12 +146,14 @@ def _apply_compressor(stereo: np.ndarray, sr: int, threshold: float = 0.35, rati
 
 
 def process_track_dsp(stereo: np.ndarray, sr: int, role: str) -> np.ndarray:
-    """Run EQ carving + gentle compression based on track role."""
+    """Run EQ carving, subtle presence clarity, and gentle compression based on track role."""
     prof = ROLE_MIX_PROFILES.get(role, ROLE_MIX_PROFILES["accompaniment"])
     out = _apply_hpf(stereo, sr, prof["hpf_hz"])
     out = _apply_lpf(out, sr, prof["lpf_hz"])
     if prof["mid_dip_db"] != 0.0:
-        out = _apply_peaking_cut(out, sr, prof["mid_dip_hz"], prof["mid_dip_db"])
+        out = _apply_peaking_cut(out, sr, prof["mid_dip_hz"], prof["mid_dip_db"], q=1.0)
+    if prof.get("air_boost_db", 0.0) > 0.0:
+        out = _apply_peaking_cut(out, sr, prof["air_boost_hz"], prof["air_boost_db"], q=0.75)
     out = _apply_compressor(out, sr, prof["comp_thresh"], prof["comp_ratio"])
     return out
 

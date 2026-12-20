@@ -47,19 +47,23 @@ def _load_stereo_float(path: Path, target_sr: int) -> np.ndarray:
 
 
 def _apply_simple_reverb(stereo: np.ndarray, sr: int, amount: float) -> np.ndarray:
-    """Lightweight Schroeder-style multi-tap comb reverb (pure NumPy, zero deps)."""
-    if amount <= 0.01:
+    """Clean, subtle early-reflection room reverb (prevents muddy comb wash)."""
+    if amount <= 0.02:
         return stereo
     wet = np.zeros_like(stereo)
-    taps = [(0.0297, 0.42), (0.0431, 0.36), (0.0673, 0.28), (0.1019, 0.20), (0.149, 0.14)]
+    taps = [(0.019, 0.34), (0.031, 0.26), (0.047, 0.18), (0.071, 0.11)]
     for delay_sec, gain in taps:
         d = int(delay_sec * sr)
         if d <= 0 or d >= len(stereo):
             continue
-        # Slight stereo cross-feed for spaciousness
-        wet[d:, 0] += gain * (0.75 * stereo[:-d, 0] + 0.25 * stereo[:-d, 1])
-        wet[d:, 1] += gain * (0.75 * stereo[:-d, 1] + 0.25 * stereo[:-d, 0])
-    return stereo * (1.0 - 0.28 * amount) + wet * (0.55 * amount)
+        wet[d:, 0] += gain * (0.7 * stereo[:-d, 0] + 0.3 * stereo[:-d, 1])
+        wet[d:, 1] += gain * (0.7 * stereo[:-d, 1] + 0.3 * stereo[:-d, 0])
+    # High-pass the wet tail softly so reverb never adds low-mid mud
+    from scipy.signal import butter, sosfilt
+    sos_hp = butter(1, 320.0, btype="highpass", fs=sr, output="sos")
+    wet[:, 0] = sosfilt(sos_hp, wet[:, 0])
+    wet[:, 1] = sosfilt(sos_hp, wet[:, 1])
+    return stereo * (1.0 - 0.12 * amount) + wet * (0.28 * amount)
 
 
 def _apply_pan_gain(stereo: np.ndarray, volume: float, pan: float) -> np.ndarray:

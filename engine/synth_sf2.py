@@ -63,8 +63,12 @@ def render_sf2_track(
         cmd = [
             fs_bin,
             "-ni",
+            "-R",
+            "0",      # Disable FluidSynth's built-in reverb to avoid double-reverb mud
+            "-C",
+            "0",      # Disable default chorus for crisp attack and transient clarity
             "-g",
-            "0.8",
+            "0.85",
             "-r",
             str(sr),
             "-F",
