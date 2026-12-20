@@ -142,3 +142,4 @@ music-studio/
 - `2026-12-20`：将 `feat/diffsinger-openutau-onnx`（含 `feat/musicir-mix-ab`）正式合并回 **`main`**，并在 `daemon.py` / `music_cli.py` / `music_mcp.py` 暴露 `/voicebanks` 与 `/fx-presets` 可插拔槽位接口（预留 `openutau` / `synthesizer_v` / `ace_studio` / `rvc`）。
 - `2026-12-20`：按「禁用米哈游/原神/星铁」规则排查独立中文声库：`Ria v0.4-tpse` 已下载并被 `voicebanks.py` 自动发现，但实查其 `dsdict.yaml` 为粤语为主（缺普通话音素 `sheng/jiang/ye/mu/shen/yan`）；后续推荐人工从网盘放入 **姜柯 JiangKe**（男声/中性）或 **东方栀子 Era/Nectar**（女声）至 `voicebanks/` 即插即用。
 - `2026-12-20`：通过官方 Google Drive 下载并接入 **`东方栀子 Era 26.10.13`**（688 MB，非米哈游原生中文，`normal`/`soft`/`shallow` 3 种音色，**零改动自动被 `voicebanks.py` 发现**），在《大鱼》同蓝图+克制 `vocal_plate` 下 21 秒完成渲染并亲耳听验——咬字纯正、中低音空灵温润，`dfzz_soft_plate.mp3` 为当前最佳成品。
+- `2026-12-20`：完成抒情流行标准混音精修 **`dfzz_soft_fullmix_v2.mp3`**（[render_dayu_dfzz_mix_v2.py](examples/render_dayu_dfzz_mix_v2.py)）：原唱包络跟随自然收弱“淹没”尾音（`7.0–7.5s` RMS `0.113 → 0.083`）+ 移除回声 + `45ms` 预延迟 + `17%` 湿声 + **`-4.5 dB` 混响避让（Ducking）**。
