@@ -4,11 +4,11 @@
   "family": "traditional",
   "default_role": "lead",
   "type": "midi",
-  "program": 110,
+  "program": 73,
   "default_technique": "legato",
   "default_mix": {
-    "volume": 0.96,
+    "volume": 0.56,
     "pan": -0.12,
-    "reverb": 0.34
+    "reverb": 0.4
   }
 }

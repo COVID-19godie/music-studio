@@ -4,11 +4,11 @@
   "family": "orchestral",
   "default_role": "lead",
   "type": "midi",
-  "program": 40,
+  "program": 48,
   "default_technique": "legato",
   "default_mix": {
-    "volume": 0.96,
+    "volume": 0.62,
     "pan": -0.18,
-    "reverb": 0.34
+    "reverb": 0.44
   }
 }

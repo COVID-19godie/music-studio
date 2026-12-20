@@ -77,10 +77,44 @@ def _apply_pan_gain(stereo: np.ndarray, volume: float, pan: float) -> np.ndarray
     return out
 
 
+def _apply_concert_hall_bus(send_bus: np.ndarray, sr: int, decay_sec: float = 1.9, predelay_ms: float = 24.0) -> np.ndarray:
+    """Shared diffused concert hall reverb (FFT convolution with clean synthetic stereo hall IR)."""
+    from scipy.signal import butter, fftconvolve, sosfilt
+
+    n_ir = max(1, int(sr * decay_sec))
+    pd = int(sr * (predelay_ms / 1000.0))
+    ir = np.zeros((n_ir, 2), dtype=np.float32)
+    t = np.arange(max(1, n_ir - pd), dtype=np.float32) / float(sr)
+
+    for ch, seed in ((0, 20261), (1, 90977)):
+        rng = np.random.default_rng(seed)
+        noise = rng.standard_normal(len(t)).astype(np.float32)
+        env = np.exp(-t * (4.6 / decay_sec)) * np.minimum(1.0, t / 0.018)
+        tail = noise * env * 0.22
+        # Add clean early reflections inside first 70ms
+        for ms, g in ((14, 0.34), (27, 0.24), (43, 0.18), (61, 0.13)):
+            idx = int(sr * ms / 1000.0)
+            if idx < len(tail):
+                tail[idx] += g if ch == 0 else g * 0.88
+        ir[pd:, ch] = tail
+
+    # Band-limit hall tail (190 Hz HPF to kill mud, 6.2 kHz LPF for silky warmth)
+    sos_hp = butter(2, 190.0, btype="highpass", fs=sr, output="sos")
+    sos_lp = butter(2, 6200.0, btype="lowpass", fs=sr, output="sos")
+    for ch in (0, 1):
+        ir[:, ch] = sosfilt(sos_lp, sosfilt(sos_hp, ir[:, ch]))
+
+    wet_l = fftconvolve(send_bus[:, 0], ir[:, 0], mode="full")[: len(send_bus)]
+    wet_r = fftconvolve(send_bus[:, 1], ir[:, 1], mode="full")[: len(send_bus)]
+    wet = np.stack([wet_l, wet_r], axis=-1).astype(np.float32)
+    return wet * 0.26
+
+
 def render_project(
     project: Project,
     session_dir: Path,
     export_mp3: bool = True,
+    concert_hall: bool = False,
 ) -> dict[str, Any]:
     """Render each track to stems/*.wav, mix master.wav (+ optional master.mp3), return stats."""
     sr = project.sample_rate
@@ -116,7 +150,8 @@ def render_project(
                 render_chip_track(project, tmp_chip, stem_file, total_sec=total_sec)
 
         arr = _load_stereo_float(stem_file, sr)
-        arr = _apply_simple_reverb(arr, sr, trk.mixer.reverb)
+        if not concert_hall:
+            arr = _apply_simple_reverb(arr, sr, trk.mixer.reverb)
         stem_paths[trk.id] = str(stem_file.relative_to(session_dir))
         stem_arrays.append((trk, arr))
 
@@ -137,6 +172,7 @@ def render_project(
     # Step 2 (Dynamic Ducking): carve breathing room whenever lead/vocal plays
     lead_env = compute_lead_envelope(lead_arrays, max_len, sr)
     master = np.zeros((max_len, 2), dtype=np.float32)
+    hall_send = np.zeros((max_len, 2), dtype=np.float32) if concert_hall else None
 
     for trk, role, dsp_arr in processed:
         audible = trk.mixer.solo if has_solo else (not trk.mixer.mute)
@@ -145,6 +181,11 @@ def render_project(
         ducked = apply_dynamic_ducking(dsp_arr, lead_env, role)
         panned = _apply_pan_gain(ducked, trk.mixer.volume, trk.mixer.pan)
         master[: len(panned)] += panned
+        if hall_send is not None and trk.mixer.reverb > 0.02:
+            hall_send[: len(panned)] += panned * float(np.clip(trk.mixer.reverb, 0.0, 1.0))
+
+    if hall_send is not None:
+        master += _apply_concert_hall_bus(hall_send, sr, decay_sec=1.9, predelay_ms=24.0)
 
     # Gentle fade-out on the last 0.7s so reverb tail closes cleanly
     fade_len = min(max_len, int(0.7 * sr))

@@ -7,8 +7,8 @@
   "program": 48,
   "default_technique": "sustain_pad",
   "default_mix": {
-    "volume": 0.76,
+    "volume": 0.58,
     "pan": 0.0,
-    "reverb": 0.44
+    "reverb": 0.48
   }
 }

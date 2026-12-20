@@ -4,10 +4,10 @@
   "family": "traditional",
   "default_role": "bass",
   "type": "midi",
-  "program": 106,
+  "program": 42,
   "default_technique": "root_pluck",
   "default_mix": {
-    "volume": 0.72,
+    "volume": 0.85,
     "pan": 0.18,
     "reverb": 0.26
   }

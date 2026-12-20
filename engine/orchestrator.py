@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from engine.conductor import apply_conductor_to_track
 from engine.project import NoteEvent, Project, Track
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -189,7 +190,8 @@ def extract_role_layers(project: Project, bars: list[BarSpan]) -> dict[str, list
             )
         )
 
-        # Harmony: unique pitch classes from bar voiced smoothly around octave 3-4
+        # Harmony: unique pitch classes voiced cleanly in warm mid-register (G3-F#4)
+        # so pads & chords never collide with bass low-end mud
         pcs: list[int] = []
         for n in bn:
             pc = n.pitch % 12
@@ -201,35 +203,22 @@ def extract_role_layers(project: Project, bars: list[BarSpan]) -> dict[str, list
             root_pc = first_low.pitch % 12
             chord_pcs = [root_pc] + [p for p in pcs if p != root_pc][:2]
             for pc in chord_pcs:
-                voicing = 48 + pc  # C3..B3
-                if voicing < 50:
-                    voicing += 12
+                voicing = 55 + ((pc - 7) % 12)  # G3..F#4
                 harmony.append(
                     NoteEvent(
                         pitch=voicing,
                         start_beat=bar.start_beat,
                         duration_beat=bar.beats,
-                        velocity=66,
-                    )
-                )
-
-        # Arp: upper/mid rhythmic flow notes
-        for n in bn:
-            if n.pitch >= 50:
-                arp.append(
-                    NoteEvent(
-                        pitch=n.pitch,
-                        start_beat=n.start_beat,
-                        duration_beat=n.duration_beat,
-                        velocity=n.velocity,
+                        velocity=64,
                     )
                 )
 
         # Lead: pick a musically continuous melody note per half-bar window
+        lead_used: set[tuple[float, int]] = set()
         step = max(1.0, bar.beats / 2.0)
         t = bar.start_beat
         while t < bar.end_beat - 1e-3:
-            win = [n for n in bn if t - 1e-3 <= n.start_beat < t + step - 1e-3 and n.pitch >= 57]
+            win = [n for n in bn if t - 1e-3 <= n.start_beat < t + step - 1e-3 and n.pitch >= 60]
             if win:
                 def score(cand: NoteEvent) -> float:
                     cont = -abs(cand.pitch - prev_lead_pitch) * 0.45 if prev_lead_pitch is not None else 0.0
@@ -237,15 +226,37 @@ def extract_role_layers(project: Project, bars: list[BarSpan]) -> dict[str, list
 
                 chosen = max(win, key=score)
                 prev_lead_pitch = chosen.pitch
+                lead_used.add((round(chosen.start_beat, 2), chosen.pitch))
                 lead.append(
                     NoteEvent(
                         pitch=chosen.pitch,
                         start_beat=t,
-                        duration_beat=min(step, bar.end_beat - t),
-                        velocity=min(118, max(72, chosen.velocity + 6)),
+                        duration_beat=min(step * 0.96, bar.end_beat - t),
+                        velocity=min(118, max(82, chosen.velocity + 10)),
                     )
                 )
             t += step
+
+        # Arp: clean, EXCLUSIVE monophonic flow (never duplicates lead or stacks thick chord clusters!)
+        last_arp_t = -99.0
+        for n in bn:
+            if n.pitch < 52:
+                continue
+            key = (round(n.start_beat, 2), n.pitch)
+            if key in lead_used:
+                continue
+            # Enforce clean rhythmic spacing (at most 1 arp note per ~1/4 beat slot)
+            if n.start_beat - last_arp_t < 0.22:
+                continue
+            last_arp_t = n.start_beat
+            arp.append(
+                NoteEvent(
+                    pitch=n.pitch,
+                    start_beat=n.start_beat,
+                    duration_beat=min(n.duration_beat, 0.45),
+                    velocity=max(42, min(86, int(n.velocity * 0.78))),
+                )
+            )
 
     return {"lead": lead, "arp": arp, "harmony": harmony, "bass": bass}
 
@@ -283,15 +294,14 @@ def _apply_melodic_technique(
     filtered = [n for n in notes if n.start_beat >= min_beat - 1e-3]
 
     if technique in ("legato", "heroic_legato"):
+        # Smooth baseline note shaping; fine micro-overlap & phrase CC11 arcs handled by engine/conductor.py
         for i, n in enumerate(filtered):
             next_start = filtered[i + 1].start_beat if i + 1 < len(filtered) else n.start_beat + n.duration_beat
-            dur = max(n.duration_beat, min(next_start - n.start_beat, 4.0))
-            if dur <= 0.05:
-                dur = 0.25
+            raw_dur = max(n.duration_beat, min(next_start - n.start_beat, 3.5))
             pos = n.start_beat / max(1.0, total_beats)
             bar_i = min(total_bars - 1, int(pos * total_bars))
-            vel = int(min(122, max(56, n.velocity * _energy_curve(bar_i, total_bars) + (10 if technique == "heroic_legato" else 0))))
-            out.append(NoteEvent(pitch=max(24, min(108, n.pitch + shift)), start_beat=n.start_beat, duration_beat=round(dur, 4), velocity=vel))
+            vel = int(min(106, max(48, n.velocity * 0.84 * _energy_curve(bar_i, total_bars) + (6 if technique == "heroic_legato" else 0))))
+            out.append(NoteEvent(pitch=max(24, min(108, n.pitch + shift)), start_beat=n.start_beat, duration_beat=round(raw_dur, 4), velocity=vel))
         return out
 
     if technique in ("pluck_flow", "pizz_or_short", "driving_pulse"):
@@ -312,8 +322,8 @@ def _apply_melodic_technique(
     if technique == "sustain_bass":
         for n in filtered:
             bar_i = min(total_bars - 1, int((n.start_beat / max(1.0, total_beats)) * total_bars))
-            vel = int(min(114, max(54, 88 * _energy_curve(bar_i, total_bars))))
-            out.append(NoteEvent(pitch=max(24, min(55, n.pitch + shift)), start_beat=n.start_beat, duration_beat=round(n.duration_beat, 4), velocity=vel))
+            vel = int(min(94, max(48, 72 * _energy_curve(bar_i, total_bars))))
+            out.append(NoteEvent(pitch=max(33, min(55, n.pitch + shift)), start_beat=n.start_beat, duration_beat=round(n.duration_beat, 4), velocity=vel))
         return out
 
     if technique in ("root_pluck", "root_eighth"):
@@ -325,8 +335,8 @@ def _apply_melodic_technique(
             end_t = n.start_beat + n.duration_beat
             first = True
             while t < end_t - 0.05:
-                vel = int(min(116, max(54, (96 if first else 76) * energy)))
-                out.append(NoteEvent(pitch=max(24, min(55, n.pitch + shift)), start_beat=round(t, 4), duration_beat=round(step * 0.85, 4), velocity=vel))
+                vel = int(min(98, max(46, (80 if first else 62) * energy)))
+                out.append(NoteEvent(pitch=max(33, min(55, n.pitch + shift)), start_beat=round(t, 4), duration_beat=round(step * 0.80, 4), velocity=vel))
                 t += step
                 first = False
         return out
@@ -336,15 +346,16 @@ def _apply_melodic_technique(
         for n in filtered:
             bar_i = min(total_bars - 1, int((n.start_beat / max(1.0, total_beats)) * total_bars))
             energy = _energy_curve(bar_i, total_bars)
-            root = max(36, min(55, (n.pitch % 12) + 40)) + shift
-            root = max(33, min(60, root))
+            root = max(45, min(60, (n.pitch % 12) + 48)) + shift
+            root = max(43, min(64, root))
             t = n.start_beat
             end_t = n.start_beat + n.duration_beat
             while t < end_t - 0.05:
-                dur = min(step * (0.78 if technique == "punk_strum" else 0.94), end_t - t)
-                vel = int(min(118, max(56, (94 if technique == "punk_strum" else 84) * energy)))
-                for iv in (0, 7, 12):
-                    out.append(NoteEvent(pitch=max(28, min(88, root + iv)), start_beat=round(t, 4), duration_beat=round(dur, 4), velocity=vel))
+                dur = min(step * (0.76 if technique == "punk_strum" else 0.92), end_t - t)
+                vel = int(min(104, max(50, (82 if technique == "punk_strum" else 74) * energy)))
+                intervals = (0, 7, 12) if technique == "punk_strum" else (0, 7)
+                for iv in intervals:
+                    out.append(NoteEvent(pitch=max(40, min(88, root + iv)), start_beat=round(t, 4), duration_beat=round(dur, 4), velocity=vel))
                 t += step
         return out
 
@@ -512,8 +523,24 @@ def reorchestrate_project(
         if is_drums:
             trk.notes = _generate_drums(bars, tech, enter_at)
         else:
-            src_notes = roles.get("harmony" if role_key == "harmony" else role_key, [])
+            # Never feed dense raw arp into power_chord / punk_strum (prevents 3000-note distortion mud!)
+            if tech in ("power_chord", "punk_strum"):
+                src_notes = roles.get("bass", [])
+            else:
+                src_notes = roles.get("harmony" if role_key == "harmony" else role_key, [])
             trk.notes = _apply_melodic_technique(src_notes, tech, bars, oct_shift, enter_at)
+
+        # Conductor / Transition Engine: smooth multi-bar CC11 arcs, true legato, fade-in entries, timpani pickup
+        avg_bpb = (sum(b.beats for b in bars) / len(bars)) if bars else float(new_proj.time_sig_num)
+        apply_conductor_to_track(
+            new_proj,
+            trk,
+            technique=tech,
+            enter_at=enter_at,
+            total_bars=len(bars),
+            beats_per_bar_avg=avg_bpb,
+            is_drums=is_drums,
+        )
 
         new_proj.tracks.append(trk)
 
