@@ -112,6 +112,15 @@ music-studio/
 
 ---
 
+## 7. 待办与好点子池（Ideas & Backlog — 随时修订）
+
+- **可插拔声库注册表（`engine/voicebanks.py`）**：统一扫描 `voicebanks/` 下任意 DiffSinger ONNX 目录（自动读取 `dsconfig.yaml` / `dsdur` / `dspitch` / `dsvariance`），CLI / MCP / Web UI 一键切换歌手（如 `qixuan` ↔ `chiaki`）做同条件盲听对比。
+- **可插拔人声效果预设（`engine/vocal_fx.py`）**：提供克制、真实的混响/EQ 预设（`dry` / `intimate_room` / `vocal_plate` / `ballad_hall`），默认克制不滥用大厅混响。
+- **可插拔原唱驱动对齐器**：支持 `GTSinger json` / `SOFA`（自动中文歌词强制对齐）/ `WORLD Harvest`（纯数学 F0 + 乐句起音），统一输出 `vocal_blueprint.json` 并默认**韵母卡拍锚定（Vowel-Anchored Preutterance）**。
+- **可插拔音色转换后端（可选 `RVC / Applio`）**：等 Windows RTX 5060 在线后，把白盒 `DiffSinger` 渲染出的干声接入 RVC CLI 洗成目标真人音色。
+
+---
+
 ## 6. 变更记录
 
 - `2026-12-20`：完成 `/grill-me` 需求对齐与 Codex 架构咨询，确立「纯传统数学 DSP（零神经网络）+ 多轨 MIDI/库乐队接力 + 6 大风格预设 + 轻量 Web 试听 UI」v1 方案。
@@ -125,3 +134,5 @@ music-studio/
 - `2026-12-20`：完成 **`DiffSinger v4` 完整 5 阶段管线**（补齐 **`dsdur` 真人音素时长预测器** + 移除生硬句中停顿 + 36 步扩散，`23s` 出成品）；确认下一步 **2+3 路线**：换成熟中文声库（`CHiAKi` / `LIEE`）+ 接 **Windows RTX 5060 `Applio/RVC` 无头 CLI** 洗音色（当前 `win` 暂离线/超时，待唤醒或走 `macmini` 跳板 `192.168.9.131`）。
 - `2026-12-20`：验证「原唱驱动」拍子与音高提取模块 **[`engine/vocal_extract.py`](engine/vocal_extract.py)**（`WORLD Harvest` 逐帧 F0 + 乐句停顿 + 音节起音检测，对齐 DiffSinger `512/44100` 帧网格）；在 `molihua_diffsinger_v4` 上实测精准抓出 `18/19` 个起音点、音高误差 `< 0.08` 半音；已定位官方中文歌声强制对齐器 **`qiuqiao/SOFA v1.0.1` (`pretrained_mandarin_singing.zip`, 359.4 MB)**。
 - `2026-12-20`：**端到端验证成功（`GTSinger` 真人原唱《大鱼》驱动白盒 `DiffSinger`）**：提取 `Chinese/ZH-Alto-1/Vibrato/大鱼` 的真实音素时长 + 真实 `F0` 曲线 + 真实 `<AP>` 换气，13 秒渲染出与原唱逐字咬合、同响度的 `sessions/dayu_ab/diffsinger_driven.mp3`（脚本 [`examples/render_dayu_driven.py`](examples/render_dayu_driven.py)）。
+- `2026-12-20`：落实「韵母卡拍锚定」+「去沙哑（气声 `-10 dB`）」+「克制混响 + 可插拔架构」共识；启动下载成熟中文多语种声库 **`CHiAKi`（`chiakic/chiaki-diffsinger`）** 进行同条件 A/B 对比。
+- `2026-12-20`：落地可插拔模块 [`engine/voicebanks.py`](engine/voicebanks.py)（自动扫描发现 `chiaki` 与 `qixuan`）与 [`engine/vocal_fx.py`](engine/vocal_fx.py)（`dry` / `intimate_room` / `vocal_plate` / `ballad_hall`）；完成 **《大鱼》同调同蓝图同混响 `Qixuan` vs `CHiAKi` 对比渲染**（`CHiAKi` 全程仅 **8 秒**，中低音胸腔共鸣明显更厚实成熟）。
