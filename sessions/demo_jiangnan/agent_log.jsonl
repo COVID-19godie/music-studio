@@ -1,0 +1,9 @@
+{"ts": "2026-12-20T01:03:36.615464+00:00", "actor": "cli", "action": "init", "ok": true, "note": "", "payload": {"session_id": "demo_jiangnan", "title": "Jiangnan Moon (Pure DSP Demo)", "style": "chinese_traditional", "bpm": 78.0, "key": "G", "scale": "pentatonic_major", "actor": "cli"}}
+{"ts": "2026-12-20T01:03:36.684922+00:00", "actor": "cli", "action": "add-track", "ok": true, "note": "", "payload": {"name": "Vocal_Hum", "type": "vocal_dsp", "program": 0, "volume": 0.78, "pan": 0.0, "reverb": 0.36, "waveform": null, "actor": "cli"}}
+{"ts": "2026-12-20T01:03:36.754869+00:00", "actor": "cli", "action": "add-chords", "ok": true, "note": "", "payload": {"track": "Guzheng", "chords": ["G", "Em7", "Cadd9", "Dsus4"], "added": 40}}
+{"ts": "2026-12-20T01:03:36.823809+00:00", "actor": "cli", "action": "add-chords", "ok": true, "note": "", "payload": {"track": "Strings_Pad", "chords": ["G", "Em7", "Cadd9", "Dsus4"], "added": 14}}
+{"ts": "2026-12-20T01:03:36.893665+00:00", "actor": "cli", "action": "add-drums", "ok": true, "note": "", "payload": {"track": "Percussion", "pattern": "chinese_perc", "added": 28}}
+{"ts": "2026-12-20T01:03:36.962532+00:00", "actor": "cli", "action": "add-melody", "ok": true, "note": "", "payload": {"track": "Dizi", "added": 15}}
+{"ts": "2026-12-20T01:03:37.031434+00:00", "actor": "cli", "action": "add-melody", "ok": true, "note": "", "payload": {"track": "Vocal_Hum", "added": 8}}
+{"ts": "2026-12-20T01:03:47.082692+00:00", "actor": "cli", "action": "render", "ok": true, "note": "", "payload": {"duration_sec": 43.156, "warnings": []}}
+{"ts": "2026-12-20T01:04:07.045915+00:00", "actor": "cli", "action": "render", "ok": true, "note": "", "payload": {"duration_sec": 14.604, "warnings": []}}

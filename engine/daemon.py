@@ -1,0 +1,492 @@
+"""Local HTTP daemon for Music Studio (mirroring Brush's daemon architecture)."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from engine.diagnostics import diagnose_project
+from engine.midi_io import export_midi, import_midi
+from engine.mixer import render_project
+from engine.project import CCEvent, NoteEvent, Project, TempoEvent, TimeSignatureEvent, Track
+from engine.state import SessionStore, safe_session_id
+from engine.styles import get_style, list_styles
+from engine.synth_sf2 import find_soundfont, fluidsynth_available
+from engine.theory import build_chord_notes, build_drum_notes, build_melody_notes
+from engine.visualize import render_pianoroll_png, render_spectrum_png
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+WEB_DIR = ROOT_DIR / "web"
+SESSIONS_ROOT = Path(os.environ.get("MUSIC_SESSIONS_DIR", str(ROOT_DIR / "sessions"))).resolve()
+store = SessionStore(SESSIONS_ROOT)
+
+app = FastAPI(title="Music Studio Daemon", version="0.1.0")
+
+
+# ---------- Request Schemas ----------
+class InitReq(BaseModel):
+    session_id: str
+    title: str | None = None
+    style: str = "pop_piano"
+    bpm: float | None = None
+    key: str | None = None
+    scale: str | None = None
+    actor: str = "agent"
+
+
+class ImportMidiReq(BaseModel):
+    session_id: str
+    midi_path: str
+    title: str | None = None
+    actor: str = "agent"
+
+
+class AddTrackReq(BaseModel):
+    name: str
+    type: str = "midi"
+    program: int = 0
+    volume: float = 0.82
+    pan: float = 0.0
+    reverb: float = 0.22
+    waveform: str | None = None
+    actor: str = "agent"
+
+
+class AddChordsReq(BaseModel):
+    track: str
+    chords: list[str]
+    start_beat: float = 0.0
+    beats_per_chord: float = 4.0
+    octave: int = 3
+    pattern: str = "broken"
+    velocity: int = 80
+    actor: str = "agent"
+
+
+class AddDrumsReq(BaseModel):
+    track: str
+    pattern: str = "pop_basic"
+    bars: int = 4
+    start_beat: float = 0.0
+    velocity: int = 92
+    actor: str = "agent"
+
+
+class AddMelodyReq(BaseModel):
+    track: str
+    items: list[dict[str, Any] | str]
+    start_beat: float = 0.0
+    default_octave: int = 4
+    actor: str = "agent"
+
+
+class AddNotesReq(BaseModel):
+    track: str
+    notes: list[dict[str, Any]]
+    actor: str = "agent"
+
+
+class DeleteNotesReq(BaseModel):
+    track: str
+    start_beat: float = 0.0
+    end_beat: float = 9999.0
+    pitch: int | None = None
+    actor: str = "agent"
+
+
+class SetCCReq(BaseModel):
+    track: str
+    control: int = Field(ge=0, le=127)
+    value: int = Field(ge=0, le=127)
+    beat: float = Field(ge=0.0)
+    actor: str = "agent"
+
+
+class SetMixerReq(BaseModel):
+    track: str
+    volume: float | None = None
+    pan: float | None = None
+    mute: bool | None = None
+    solo: bool | None = None
+    reverb: float | None = None
+    actor: str = "agent"
+
+
+class SetVocalReq(BaseModel):
+    track: str
+    mode: str | None = None
+    default_vowel: str | None = None
+    vibrato_rate_hz: float | None = None
+    vibrato_depth_cents: float | None = None
+    breathiness: float | None = None
+    formant_shift: float | None = None
+    portamento_sec: float | None = None
+    reference_wav: str | None = None
+    actor: str = "agent"
+
+
+class TransposeReq(BaseModel):
+    semitones: int
+    track: str | None = None
+    actor: str = "agent"
+
+
+class SetTempoMapReq(BaseModel):
+    tempos: list[dict[str, Any]]
+    time_sigs: list[dict[str, Any]] | None = None
+    actor: str = "agent"
+
+
+class RenderReq(BaseModel):
+    export_mp3: bool = True
+    export_midi_file: bool = True
+    export_visuals: bool = True
+    actor: str = "agent"
+
+
+# ---------- Helpers ----------
+def _get_proj(sid: str) -> Project:
+    try:
+        return store.load(sid)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+def _get_track(proj: Project, ref: str) -> Track:
+    trk = proj.get_track(ref)
+    if trk is None:
+        raise HTTPException(status_code=404, detail=f"Track '{ref}' not found")
+    return trk
+
+
+# ---------- Endpoints ----------
+@app.get("/health")
+def health() -> dict[str, Any]:
+    sf2 = find_soundfont()
+    return {
+        "ok": True,
+        "service": "music-studio-daemon",
+        "sessions_root": str(store.root),
+        "fluidsynth": fluidsynth_available(),
+        "soundfont": str(sf2) if sf2 else None,
+        "styles": [s["id"] for s in list_styles()],
+    }
+
+
+@app.get("/styles")
+def api_styles() -> dict[str, Any]:
+    return {"styles": list_styles()}
+
+
+@app.get("/sessions")
+def api_list_sessions() -> dict[str, Any]:
+    return {"sessions": store.list_sessions()}
+
+
+@app.post("/sessions/init")
+def api_init(req: InitReq) -> dict[str, Any]:
+    sid = safe_session_id(req.session_id)
+    st = get_style(req.style)
+    proj = Project(
+        id=sid,
+        title=req.title or sid,
+        style=req.style if req.style in {s["id"] for s in list_styles()} else "pop_piano",
+        bpm=req.bpm or float(st["bpm"]),
+        key=req.key or str(st["key"]),
+        scale=req.scale or str(st["scale"]),
+        time_sig_num=int(st["time_sig_num"]),
+        time_sig_den=int(st["time_sig_den"]),
+    )
+    proj.ensure_maps()
+    for t_spec in st.get("tracks", []):
+        is_drums = t_spec["type"] == "drums"
+        trk = Track(
+            name=t_spec["name"],
+            type=t_spec["type"],
+            channel=proj.next_midi_channel(is_drums=is_drums),
+            program=int(t_spec.get("program", 0)),
+        )
+        trk.mixer.volume = float(t_spec.get("volume", 0.8))
+        trk.mixer.pan = float(t_spec.get("pan", 0.0))
+        trk.mixer.reverb = float(t_spec.get("reverb", 0.2))
+        if t_spec.get("waveform"):
+            trk.chip.waveform = t_spec["waveform"]
+        proj.tracks.append(trk)
+    store.save(proj, push_history=False)
+    store.log_action(sid, req.actor, "init", req.model_dump())
+    return proj.model_dump()
+
+
+@app.post("/sessions/import-midi")
+def api_import_midi(req: ImportMidiReq) -> dict[str, Any]:
+    mp = Path(req.midi_path).expanduser().resolve()
+    if not mp.exists():
+        raise HTTPException(status_code=404, detail=f"MIDI file not found: {mp}")
+    sid = safe_session_id(req.session_id)
+    proj = import_midi(mp, project_id=sid, title=req.title)
+    store.save(proj, push_history=False)
+    store.log_action(sid, req.actor, "import-midi", {"midi_path": str(mp)})
+    return proj.model_dump()
+
+
+@app.get("/sessions/{sid}")
+def api_get_session(sid: str) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    sdir = store.session_dir(sid)
+    files = {
+        "master_wav": f"/files/{sid}/master.wav" if (sdir / "master.wav").exists() else None,
+        "master_mp3": f"/files/{sid}/master.mp3" if (sdir / "master.mp3").exists() else None,
+        "project_mid": f"/files/{sid}/project.mid" if (sdir / "project.mid").exists() else None,
+        "pianoroll_png": f"/files/{sid}/preview_pianoroll.png" if (sdir / "preview_pianoroll.png").exists() else None,
+        "spectrum_png": f"/files/{sid}/preview_spectrum.png" if (sdir / "preview_spectrum.png").exists() else None,
+    }
+    return {"project": proj.model_dump(), "files": files, "diagnostics": diagnose_project(proj)}
+
+
+@app.post("/sessions/{sid}/undo")
+def api_undo(sid: str) -> dict[str, Any]:
+    try:
+        proj = store.undo(sid)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    store.log_action(sid, "agent", "undo")
+    return proj.model_dump()
+
+
+@app.post("/sessions/{sid}/redo")
+def api_redo(sid: str) -> dict[str, Any]:
+    try:
+        proj = store.redo(sid)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    store.log_action(sid, "agent", "redo")
+    return proj.model_dump()
+
+
+@app.post("/sessions/{sid}/tracks")
+def api_add_track(sid: str, req: AddTrackReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    is_drums = req.type == "drums"
+    trk = Track(
+        name=req.name,
+        type=req.type,  # type: ignore[arg-type]
+        channel=proj.next_midi_channel(is_drums=is_drums),
+        program=req.program,
+    )
+    trk.mixer.volume = req.volume
+    trk.mixer.pan = req.pan
+    trk.mixer.reverb = req.reverb
+    if req.waveform:
+        trk.chip.waveform = req.waveform  # type: ignore[assignment]
+    proj.tracks.append(trk)
+    store.save(proj)
+    store.log_action(sid, req.actor, "add-track", req.model_dump())
+    return trk.model_dump()
+
+
+@app.post("/sessions/{sid}/chords")
+def api_add_chords(sid: str, req: AddChordsReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    trk = _get_track(proj, req.track)
+    notes = build_chord_notes(
+        req.chords,
+        start_beat=req.start_beat,
+        beats_per_chord=req.beats_per_chord,
+        octave=req.octave,
+        pattern=req.pattern,
+        velocity=req.velocity,
+    )
+    trk.notes.extend(notes)
+    store.save(proj)
+    store.log_action(sid, req.actor, "add-chords", {"track": trk.name, "chords": req.chords, "added": len(notes)})
+    return {"track": trk.name, "added": len(notes)}
+
+
+@app.post("/sessions/{sid}/drums")
+def api_add_drums(sid: str, req: AddDrumsReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    trk = _get_track(proj, req.track)
+    notes = build_drum_notes(
+        req.pattern,
+        bars=req.bars,
+        start_beat=req.start_beat,
+        beats_per_bar=float(proj.time_sig_num),
+        velocity=req.velocity,
+    )
+    trk.notes.extend(notes)
+    store.save(proj)
+    store.log_action(sid, req.actor, "add-drums", {"track": trk.name, "pattern": req.pattern, "added": len(notes)})
+    return {"track": trk.name, "added": len(notes)}
+
+
+@app.post("/sessions/{sid}/melody")
+def api_add_melody(sid: str, req: AddMelodyReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    trk = _get_track(proj, req.track)
+    notes = build_melody_notes(req.items, start_beat=req.start_beat, default_octave=req.default_octave)
+    trk.notes.extend(notes)
+    store.save(proj)
+    store.log_action(sid, req.actor, "add-melody", {"track": trk.name, "added": len(notes)})
+    return {"track": trk.name, "added": len(notes)}
+
+
+@app.post("/sessions/{sid}/notes")
+def api_add_notes(sid: str, req: AddNotesReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    trk = _get_track(proj, req.track)
+    added = [NoteEvent.model_validate(n) for n in req.notes]
+    trk.notes.extend(added)
+    store.save(proj)
+    store.log_action(sid, req.actor, "add-notes", {"track": trk.name, "added": len(added)})
+    return {"track": trk.name, "added": len(added)}
+
+
+@app.post("/sessions/{sid}/notes/delete")
+def api_delete_notes(sid: str, req: DeleteNotesReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    trk = _get_track(proj, req.track)
+    before = len(trk.notes)
+    trk.notes = [
+        n
+        for n in trk.notes
+        if not (
+            req.start_beat <= n.start_beat < req.end_beat
+            and (req.pitch is None or n.pitch == req.pitch)
+        )
+    ]
+    removed = before - len(trk.notes)
+    store.save(proj)
+    store.log_action(sid, req.actor, "delete-notes", {"track": trk.name, "removed": removed})
+    return {"track": trk.name, "removed": removed}
+
+
+@app.post("/sessions/{sid}/cc")
+def api_set_cc(sid: str, req: SetCCReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    trk = _get_track(proj, req.track)
+    ev = CCEvent(control=req.control, value=req.value, beat=req.beat)
+    trk.ccs.append(ev)
+    store.save(proj)
+    store.log_action(sid, req.actor, "set-cc", req.model_dump())
+    return ev.model_dump()
+
+
+@app.post("/sessions/{sid}/mixer")
+def api_set_mixer(sid: str, req: SetMixerReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    trk = _get_track(proj, req.track)
+    if req.volume is not None:
+        trk.mixer.volume = max(0.0, min(2.0, req.volume))
+    if req.pan is not None:
+        trk.mixer.pan = max(-1.0, min(1.0, req.pan))
+    if req.mute is not None:
+        trk.mixer.mute = req.mute
+    if req.solo is not None:
+        trk.mixer.solo = req.solo
+    if req.reverb is not None:
+        trk.mixer.reverb = max(0.0, min(1.0, req.reverb))
+    store.save(proj)
+    store.log_action(sid, req.actor, "set-mixer", req.model_dump())
+    return trk.mixer.model_dump()
+
+
+@app.post("/sessions/{sid}/vocal")
+def api_set_vocal(sid: str, req: SetVocalReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    trk = _get_track(proj, req.track)
+    for field in ("mode", "default_vowel", "vibrato_rate_hz", "vibrato_depth_cents", "breathiness", "formant_shift", "portamento_sec", "reference_wav"):
+        val = getattr(req, field)
+        if val is not None:
+            setattr(trk.vocal, field, val)
+    store.save(proj)
+    store.log_action(sid, req.actor, "set-vocal", req.model_dump())
+    return trk.vocal.model_dump()
+
+
+@app.post("/sessions/{sid}/transpose")
+def api_transpose(sid: str, req: TransposeReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    targets = [_get_track(proj, req.track)] if req.track else [t for t in proj.tracks if t.type != "drums"]
+    count = 0
+    for trk in targets:
+        for n in trk.notes:
+            n.pitch = max(0, min(127, n.pitch + req.semitones))
+            count += 1
+    store.save(proj)
+    store.log_action(sid, req.actor, "transpose", req.model_dump())
+    return {"transposed_notes": count, "semitones": req.semitones}
+
+
+@app.post("/sessions/{sid}/tempo-map")
+def api_tempo_map(sid: str, req: SetTempoMapReq) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    proj.tempo_map = [TempoEvent.model_validate(t) for t in req.tempos]
+    if req.time_sigs is not None:
+        proj.time_sig_map = [TimeSignatureEvent.model_validate(ts) for ts in req.time_sigs]
+    proj.ensure_maps()
+    store.save(proj)
+    store.log_action(sid, req.actor, "set-tempo-map", req.model_dump())
+    return {"tempo_map": [t.model_dump() for t in proj.tempo_map], "time_sig_map": [t.model_dump() for t in proj.time_sig_map]}
+
+
+@app.get("/sessions/{sid}/check")
+def api_check(sid: str) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    return diagnose_project(proj)
+
+
+@app.post("/sessions/{sid}/export-midi")
+def api_export_midi(sid: str) -> dict[str, Any]:
+    proj = _get_proj(sid)
+    out = store.session_dir(sid) / "project.mid"
+    export_midi(proj, out)
+    store.log_action(sid, "agent", "export-midi", {"path": str(out)})
+    return {"midi_path": str(out), "url": f"/files/{sid}/project.mid"}
+
+
+@app.post("/sessions/{sid}/render")
+def api_render(sid: str, req: RenderReq | None = None) -> dict[str, Any]:
+    req = req or RenderReq()
+    proj = _get_proj(sid)
+    sdir = store.session_dir(sid)
+    if req.export_midi_file:
+        export_midi(proj, sdir / "project.mid")
+    result = render_project(proj, sdir, export_mp3=req.export_mp3)
+    if req.export_midi_file:
+        result["project_mid"] = "project.mid"
+    if req.export_visuals:
+        pr = sdir / "preview_pianoroll.png"
+        sp = sdir / "preview_spectrum.png"
+        render_pianoroll_png(proj, pr)
+        render_spectrum_png(sdir / "master.wav", sp, title=f"{proj.title} — Spectrum")
+        result["pianoroll_png"] = "preview_pianoroll.png"
+        result["spectrum_png"] = "preview_spectrum.png"
+    result["diagnostics"] = diagnose_project(proj)
+    store.log_action(sid, req.actor, "render", {"duration_sec": result["duration_sec"], "warnings": result["warnings"]})
+    return result
+
+
+@app.get("/files/{sid}/{filename:path}")
+def api_serve_file(sid: str, filename: str) -> FileResponse:
+    sdir = store.session_dir(sid).resolve()
+    target = (sdir / filename).resolve()
+    if not str(target).startswith(str(sdir)) or not target.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(str(target))
+
+
+if WEB_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+
+
+@app.get("/")
+def serve_ui() -> FileResponse:
+    index = WEB_DIR / "index.html"
+    if not index.exists():
+        raise HTTPException(status_code=404, detail="Web UI not built yet")
+    return FileResponse(str(index))

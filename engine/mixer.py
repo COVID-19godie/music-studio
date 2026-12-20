@@ -1,0 +1,167 @@
+"""Multi-track stem renderer, pan/volume/reverb mixer, soft limiter, and MP3 export."""
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scipy.io import wavfile
+
+from engine.project import Project, Track
+from engine.synth_chip import render_chip_track
+from engine.synth_sf2 import find_soundfont, fluidsynth_available, render_sf2_track
+from engine.synth_vocal_dsp import render_vocal_dsp_track
+
+
+def _load_stereo_float(path: Path, target_sr: int) -> np.ndarray:
+    sr, data = wavfile.read(str(path))
+    if data.dtype == np.int16:
+        arr = data.astype(np.float32) / 32768.0
+    elif data.dtype == np.int32:
+        arr = data.astype(np.float32) / 2147483648.0
+    else:
+        arr = data.astype(np.float32)
+    if arr.ndim == 1:
+        arr = np.stack([arr, arr], axis=-1)
+    elif arr.shape[1] > 2:
+        arr = arr[:, :2]
+    # Simple linear resample if needed
+    if sr != target_sr and len(arr) > 1:
+        n_new = max(1, int(round(len(arr) * target_sr / sr)))
+        x_old = np.linspace(0.0, 1.0, len(arr))
+        x_new = np.linspace(0.0, 1.0, n_new)
+        arr = np.stack(
+            [np.interp(x_new, x_old, arr[:, 0]), np.interp(x_new, x_old, arr[:, 1])],
+            axis=-1,
+        ).astype(np.float32)
+    return arr
+
+
+def _apply_simple_reverb(stereo: np.ndarray, sr: int, amount: float) -> np.ndarray:
+    """Lightweight Schroeder-style multi-tap comb reverb (pure NumPy, zero deps)."""
+    if amount <= 0.01:
+        return stereo
+    wet = np.zeros_like(stereo)
+    taps = [(0.0297, 0.42), (0.0431, 0.36), (0.0673, 0.28), (0.1019, 0.20), (0.149, 0.14)]
+    for delay_sec, gain in taps:
+        d = int(delay_sec * sr)
+        if d <= 0 or d >= len(stereo):
+            continue
+        # Slight stereo cross-feed for spaciousness
+        wet[d:, 0] += gain * (0.75 * stereo[:-d, 0] + 0.25 * stereo[:-d, 1])
+        wet[d:, 1] += gain * (0.75 * stereo[:-d, 1] + 0.25 * stereo[:-d, 0])
+    return stereo * (1.0 - 0.28 * amount) + wet * (0.55 * amount)
+
+
+def _apply_pan_gain(stereo: np.ndarray, volume: float, pan: float) -> np.ndarray:
+    # Equal-power stereo pan law
+    angle = (float(np.clip(pan, -1.0, 1.0)) + 1.0) * (np.pi / 4.0)
+    gl = float(np.cos(angle)) * volume
+    gr = float(np.sin(angle)) * volume
+    out = stereo.copy()
+    out[:, 0] *= gl
+    out[:, 1] *= gr
+    return out
+
+
+def render_project(
+    project: Project,
+    session_dir: Path,
+    export_mp3: bool = True,
+) -> dict[str, Any]:
+    """Render each track to stems/*.wav, mix master.wav (+ optional master.mp3), return stats."""
+    sr = project.sample_rate
+    stems_dir = session_dir / "stems"
+    stems_dir.mkdir(parents=True, exist_ok=True)
+    total_sec = project.beat_to_sec(project.total_beats()) + 1.2
+
+    has_solo = any(t.mixer.solo for t in project.tracks)
+    sf2_ok = fluidsynth_available() and (find_soundfont() is not None)
+
+    stem_paths: dict[str, str] = {}
+    stem_arrays: list[tuple[Track, np.ndarray]] = []
+    warnings: list[str] = []
+
+    for trk in project.tracks:
+        safe_name = "".join(c if c.isalnum() or c in "-_" else "_" for c in trk.name).strip("_") or trk.id
+        stem_file = stems_dir / f"{trk.id}_{safe_name}.wav"
+
+        if trk.type == "vocal_dsp":
+            render_vocal_dsp_track(project, trk, stem_file, total_sec=total_sec)
+        elif trk.type == "chip":
+            render_chip_track(project, trk, stem_file, total_sec=total_sec)
+        else:
+            if sf2_ok:
+                render_sf2_track(project, trk, stem_file, sample_rate=sr)
+            else:
+                # Graceful fallback: render via pure-NumPy synth so tests/demos never crash
+                warnings.append(
+                    f"FluidSynth or .sf2 unavailable; track '{trk.name}' fell back to basic synth."
+                )
+                tmp_chip = trk.model_copy(deep=True)
+                tmp_chip.chip.waveform = "triangle" if trk.type == "midi" else "noise"
+                render_chip_track(project, tmp_chip, stem_file, total_sec=total_sec)
+
+        arr = _load_stereo_float(stem_file, sr)
+        arr = _apply_simple_reverb(arr, sr, trk.mixer.reverb)
+        stem_paths[trk.id] = str(stem_file.relative_to(session_dir))
+        stem_arrays.append((trk, arr))
+
+    max_len = int(np.ceil((project.beat_to_sec(project.total_beats()) + 2.2) * sr))
+    master = np.zeros((max_len, 2), dtype=np.float32)
+
+    for trk, arr in stem_arrays:
+        audible = trk.mixer.solo if has_solo else (not trk.mixer.mute)
+        if not audible:
+            continue
+        panned = _apply_pan_gain(arr[:max_len], trk.mixer.volume, trk.mixer.pan)
+        master[: len(panned)] += panned
+
+    # Gentle fade-out on the last 0.6s so reverb tail closes cleanly
+    fade_len = min(max_len, int(0.6 * sr))
+    if fade_len > 1:
+        fade = np.linspace(1.0, 0.0, fade_len, dtype=np.float32)[:, None]
+        master[-fade_len:] *= fade
+
+    # Normalize quiet mixes toward comfortable playback loudness (-1.4 dBFS peak)
+    raw_peak = float(np.max(np.abs(master))) if len(master) else 0.0
+    if 0.005 < raw_peak < 0.72:
+        gain = min(3.5, 0.85 / raw_peak)
+        master *= gain
+
+    master *= project.master_gain
+    # Soft tanh limiter to prevent harsh digital clipping
+    peak_before = float(np.max(np.abs(master))) if len(master) else 0.0
+    if peak_before > 0.92:
+        master = np.tanh(master * 0.95).astype(np.float32)
+    peak_after = float(np.max(np.abs(master))) if len(master) else 0.0
+    rms = float(np.sqrt(np.mean(master * master))) if len(master) else 0.0
+
+    master_wav = session_dir / "master.wav"
+    pcm16 = np.clip(master * 32767.0, -32768, 32767).astype(np.int16)
+    wavfile.write(str(master_wav), sr, pcm16)
+
+    master_mp3_rel: str | None = None
+    if export_mp3 and shutil.which("ffmpeg"):
+        mp3_path = session_dir / "master.mp3"
+        res = subprocess.run(
+            ["ffmpeg", "-y", "-i", str(master_wav), "-b:a", "192k", str(mp3_path)],
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode == 0:
+            master_mp3_rel = "master.mp3"
+
+    return {
+        "master_wav": "master.wav",
+        "master_mp3": master_mp3_rel,
+        "stems": stem_paths,
+        "duration_sec": round(max_len / sr, 3),
+        "sample_rate": sr,
+        "peak_before_limit": round(peak_before, 4),
+        "peak_after_limit": round(peak_after, 4),
+        "rms": round(rms, 4),
+        "warnings": warnings,
+    }

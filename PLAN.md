@@ -1,0 +1,118 @@
+# Music Studio — Architecture & Implementation Plan (v1)
+
+> 设计灵感源自本地 [`brush`](file:///Users/zmg/Documents/brush/README.zh-CN.md) 项目：
+> **本地常驻 Daemon + 薄 CLI + FastMCP + 会话工作区 + 可撤销快照 + 标准开放格式人机双向接力**。
+> 全程采用**纯传统数学 DSP / 开源 MIDI 引擎（零神经网络）**，让 AI 可以编曲、铺和弦、调音色、合成纯数学人声哼唱，人类也可以用库乐队（GarageBand）/ Logic / MuseScore 打开 `.mid` 继续编辑，或在内置轻量 Web 试听页面实时预览。
+
+---
+
+## 1. 核心定位与设计共识
+
+- **多轨 MIDI + 纯 DSP 合成工作室**：支持 MIDI 乐器轨（伴奏/主旋律/鼓组/民乐/弦乐）与纯数学 DSP 人声轨（`vocal_dsp`：傅立叶加法 + 共振峰滤波器 + WORLD 声码器重合成）。
+- **人机双向接力格式**：
+  - `project.json`：完整工程状态真源（BPM/变速映射、拍号、调式、轨道、音符、CC、乐器音色、混音参数、DSP 人声参数、操作快照）。
+  - `project.mid`：标准 SMF Type-1 MIDI，用于与库乐队等 DAW 双向导入/导出（含变速、拍号、踏板 CC64、轨道名与 GM 音色 Program Change）。
+  - `stems/*.wav` & `master.wav`：按轨分轨音频 + 母带混音成品（供视频/游戏配乐交付）。
+  - `preview_pianoroll.png` & `preview_spectrum.png`：自动生成的钢琴卷帘图与频谱图，供 AI 视觉自检音域、撞音与频率分布。
+- **风格预设（不含虚拟歌姬）**：
+  1. `chinese_traditional`（中国风：五声音阶、古筝/二胡/笛子/琵琶/打击乐织体与调式辅助）
+  2. `classical`（古典：钢琴/弦乐四重奏/管弦乐声部与和声进行规则）
+  3. `pop_piano`（流行钢琴弹唱：钢琴分解和弦/柱式和弦 + Bass + 轻鼓组 + 人声哼唱主旋律）
+  4. `lofi`（Lo-Fi 轻音乐：七和弦电钢琴 + 摇摆鼓组 + 柔和低音）
+  5. `chiptune_8bit`（8-bit 复古游戏配乐：方波/三角波/噪声纯数学合成或对应 SF2）
+  6. `ambient_score`（游戏/视频氛围配乐：弦乐铺底 + 钢琴点缀 + 情绪/能量切换 + 分轨 Stems 导出）
+- **纯数学 DSP 人声（零神经网络）**：
+  - `formant` 模式（开箱零外部声库）：基于 Python/NumPy/SciPy 的傅立叶谐波源 + F1–F4 共振峰滤波 + 颤音/滑音/气声/ADSR 包络，直接按 MIDI 旋律“唱”出 `a / e / i / o / u / m / la` 等元音与哼唱旋律。
+  - `world` 模式（可选进阶）：集成 `pyworld`（WORLD 声码器：F0 / CheapTrick 频谱包络 / D4C 非周期性分量），支持将一段录制的干声元音/采样按 MIDI 旋律做纯数学变调与拉伸重合成。
+
+---
+
+## 2. 技术栈与系统架构
+
+```text
+music-studio/
+├── music_cli.py            # 薄 CLI 客户端（镜像 brush_cli.py，含 agent_log）
+├── music_mcp.py            # FastMCP Server（stdio，复用同一套 HTTP Daemon 接口）
+├── engine/
+│   ├── daemon.py           # 本地 HTTP 常驻 Daemon（127.0.0.1:18924）
+│   ├── state.py            # 会话工作区（sessions/<id>）、撤销/重做快照、agent_log
+│   ├── project.py          # project.json 数据模型（轨道/音符/CC/变速/拍号/混音）
+│   ├── midi_io.py          # mido 双向读写 .mid（完整保留 tempo/time_sig/CC64/program）
+│   ├── theory.py           # 乐理原语与约束（调式/五声音阶/和弦进行/鼓组/音域检查）
+│   ├── styles.py           # 6 大风格预设加载与编曲模板
+│   ├── synth_sf2.py        # FluidSynth + 固定 .sf2 音色库离线分轨渲染
+│   ├── synth_vocal_dsp.py  # 纯数学 DSP 人声（傅立叶加法 + 共振峰 + 可选 pyworld）
+│   ├── synth_chip.py       # 纯 NumPy 8-bit 波形合成（方波/三角波/锯齿波/白噪）
+│   ├── mixer.py            # FFmpeg/NumPy 对齐、声像、音量、限幅与分轨 Stems/母带导出
+│   ├── visualize.py        # 生成钢琴卷帘图与频谱图 PNG（供 AI 自检）
+│   └── diagnostics.py      # 音乐质量检查（撞音、音域越界、节奏量化、响度/削波）
+├── web/                    # 轻量 Web 试听页面（由 Daemon 静态托管）
+│   ├── index.html          # 极简库乐队风格：多轨 M/S、音量条、波形/钢琴卷帘、播放/暂停
+│   └── app.js
+├── presets/                # 风格 JSON 预设与音色映射
+├── soundfonts/             # 开源 SF2 音色库存放目录（如 GeneralUser GS）
+├── sessions/               # 会话工作区（每首曲子独立目录）
+├── tests/                  # 单元测试 + DAW 往返验收脚本
+├── pyproject.toml          # uv 依赖管理
+└── PLAN.md                 # 本规划文档
+```
+
+---
+
+## 3. AI 接口分层设计（CLI & MCP 共用）
+
+### 高层编曲原语（按轨道 / 小节 / 段落）
+- `init` / `open` / `import-midi` / `export-midi` / `status` / `undo` / `redo`
+- `add-track`（指定类型：`midi` / `drums` / `chip` / `vocal_dsp`，GM 音色或 DSP 参数）
+- `add-chords`（按调式、罗马数字级数/和弦名、小节范围与织体铺和弦）
+- `add-drum-pattern`（按风格和节奏型生成鼓组小节）
+- `add-melody`（支持简谱/音名 + 节奏写入主旋律或 DSP 人声轨）
+- `transpose` / `apply-style` / `set-mood`（移调、套用风格、切换游戏配乐情绪密度）
+- `render`（渲染各轨 Stems、母带 WAV/MP3 与钢琴卷帘/频谱 PNG）
+- `check`（乐理/音域/撞音/削波诊断）
+
+### 底层精细控制（音符 / CC / 混音）
+- `add-notes` / `delete-notes` / `set-cc`（支持踏板 CC64、表情 CC11、音量 CC7、声像 CC10）
+- `set-tempo-map`（支持曲中变速与拍号切换）
+- `set-mixer`（单轨音量、声像、Mute/Solo、简单 EQ/混响参数）
+- `set-vocal-params`（基频曲线、颤音速度/深度、共振峰偏移、气声比例、元音序列）
+
+---
+
+## 4. 环境依赖与前置准备
+
+- 已就绪：`python3`、`uv`、`ffmpeg`
+- 需安装：
+  - `brew install fluidsynth`
+  - 下载一个开源 GM SoundFont（如 `GeneralUser GS` 或 `FluidR3_GM`）至 `soundfonts/`
+  - Python 依赖（通过 `uv` 管理）：`mido`、`numpy`、`scipy`、`matplotlib`、`pillow`、`pydantic`、`fastapi` / `uvicorn`（或标准库 HTTP）、`mcp`（FastMCP）、可选 `pyworld`
+
+---
+
+## 5. 分阶段实施路线图
+
+- **Phase 1：骨架与工程核心 + DAW 往返验收**
+  - 初始化 `pyproject.toml` 与项目目录
+  - 实现 `project.py`、`midi_io.py`、`state.py`（会话 + 快照 + `agent_log`）
+  - **关键验收**：写一首含**变速、拍号变化、踏板 CC64、多轨 GM 音色**的测试 MIDI，验证导出 → 重导入后拍点、轨道对应、CC 全部无损保留
+- **Phase 2：渲染引擎（FluidSynth + 纯数学 DSP 人声 + 8-bit）**
+  - 安装 `fluidsynth` + 开源 `.sf2`
+  - 实现 `synth_sf2.py`、`synth_chip.py`、`synth_vocal_dsp.py`（`formant` 模式默认可用，预留 `world` 扩展）
+  - 实现 `mixer.py`（分轨 Stems + 母带 WAV/MP3 + 限幅防削波）
+- **Phase 3：乐理原语、6 大风格预设与自检可视化**
+  - 实现 `theory.py`、`styles.py`（中国风/古典/流行钢琴/Lo-Fi/8-bit/游戏氛围配乐）
+  - 实现 `diagnostics.py`、`visualize.py`（钢琴卷帘图 + 频谱图 PNG）
+- **Phase 4：Daemon + 薄 CLI + FastMCP + 轻量 Web 试听 UI**
+  - 实现 `daemon.py`、`music_cli.py`、`music_mcp.py`
+  - 实现 `web/index.html` + `web/app.js`（极简库乐队风格：多轨静音/独奏、音量调节、波形/钢琴卷帘预览、实时播放）
+- **Phase 5：端到端 Demo 验收**
+  - 用 AI 通过 CLI/MCP 创作一首完整 Demo（例如带纯数学 DSP 哼唱的流行钢琴/中国风曲目），渲染分轨与成品，生成预览图，并在 Web UI 试听验证。
+- **Phase 6（可选实验）：`svc_classical_lab` 纯算法歌声转换基准**
+  - 不使用任何神经网络，基于获授权的双人平行干声对比盲听三版基线：① `WORLD` 原样重合成（测高音/包络重建上限）→ ② `DTW + GMM` 对数频谱包络映射 → ③ 带连续性惩罚的片段检索合成（含源瞬态包络差值滤波对照）。
+
+---
+
+## 6. 变更记录
+
+- `2026-12-20`：完成 `/grill-me` 需求对齐与 Codex 架构咨询，确立「纯传统数学 DSP（零神经网络）+ 多轨 MIDI/库乐队接力 + 6 大风格预设 + 轻量 Web 试听 UI」v1 方案。
+- `2026-12-20`：补充非神经歌声转换调研结论（与 Codex 交叉分析 VocaListener / Sinsy / Sprocket / WORLD / kNN-VC），新增可选 Phase 6 `svc_classical_lab` 实验路线。

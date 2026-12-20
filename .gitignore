@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+sessions/.daemon.log
+sessions/*/.history/
+sessions/*/.redo/
+soundfonts/*.sf2
+soundfonts/*.SF2
