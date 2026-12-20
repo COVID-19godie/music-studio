@@ -193,7 +193,12 @@ def render_project(
         fade = np.linspace(1.0, 0.0, fade_len, dtype=np.float32)[:, None]
         master[-fade_len:] *= fade
 
-    # Step 3 (Mastering Engineer): loudness-matched RMS target + soft tanh limiter
+    # Step 3 (Mastering Engineer): sub-sonic safety HPF (55 Hz) kills infrasound rumble
+    # before makeup gain, then loudness-matched RMS target + soft tanh limiter
+    from scipy.signal import butter, sosfilt
+    sos_sub = butter(4, 55.0, btype="highpass", fs=sr, output="sos")
+    master[:, 0] = sosfilt(sos_sub, master[:, 0])
+    master[:, 1] = sosfilt(sos_sub, master[:, 1])
     master *= project.master_gain
     peak_before = float(np.max(np.abs(master))) if len(master) else 0.0
     master = master_normalize(master, target_rms=0.16, max_peak=0.88)

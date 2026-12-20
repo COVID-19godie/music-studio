@@ -65,6 +65,14 @@
       "root_cause": "Isolating AI chat inside a standalone tab away from the timeline and playback.",
       "fix": "Keep a persistent contextual AI Composer bar beneath the timeline with auto-attached track/bar chips and A/B compare.",
       "evidence": "Phase A -> B1-B3 Studio UI redesign"
+    },
+    {
+      "id": "anti-009-infrasound-sub-bass-boom",
+      "category": "mixing",
+      "symptom": "Harsh sub-bass / infrasound rumble ('次声波攻击') especially in Fusion/Chinese/Drums mixes.",
+      "root_cause": "Loose HPFs (bass 38 Hz, drums 65 Hz) let 40%-46% of drum/bass energy sit in 10-60 Hz; no master sub-sonic HPF existed before master_normalize makeup gain.",
+      "fix": "Raise bass HPF to 65 Hz, percussion HPF to 90 Hz, and apply a 4th-order 55 Hz master sub-sonic safety HPF before master_normalize.",
+      "evidence": "fusion_v6 10-60Hz dropped 22.7% -> 11.5%; chinese_v6 3.9% -> 1.8%; symphony_v7 1.3%"
     }
   ]
 }

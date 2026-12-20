@@ -59,7 +59,7 @@ ROLE_MIX_PROFILES: dict[str, dict[str, float]] = {
         "duck_db": 5.5,
     },
     "bass": {
-        "hpf_hz": 38.0,
+        "hpf_hz": 65.0,
         "lpf_hz": 900.0,
         "mid_dip_hz": 0.0,
         "mid_dip_db": 0.0,
@@ -70,14 +70,14 @@ ROLE_MIX_PROFILES: dict[str, dict[str, float]] = {
         "duck_db": 0.0,
     },
     "percussion": {
-        "hpf_hz": 65.0,
+        "hpf_hz": 90.0,
         "lpf_hz": 14000.0,
         "mid_dip_hz": 380.0,
-        "mid_dip_db": -2.0,
+        "mid_dip_db": -2.4,
         "air_boost_hz": 5500.0,
-        "air_boost_db": 1.8,
+        "air_boost_db": 1.6,
         "comp_thresh": 0.32,
-        "comp_ratio": 2.8,
+        "comp_ratio": 3.0,
         "duck_db": 0.0,
     },
 }
