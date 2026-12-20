@@ -47,6 +47,18 @@ ROLE_MIX_PROFILES: dict[str, dict[str, float]] = {
         "comp_ratio": 1.8,
         "duck_db": 1.8,
     },
+    "plucked_chinese": {
+        # GM 107 (Koto/Guzheng) in MuseScore_General.sf2 has a harsh metallic twang at 2-5 kHz
+        "hpf_hz": 130.0,
+        "lpf_hz": 3400.0,
+        "mid_dip_hz": 2400.0,
+        "mid_dip_db": -5.5,
+        "air_boost_hz": 0.0,
+        "air_boost_db": 0.0,
+        "comp_thresh": 0.34,
+        "comp_ratio": 2.4,
+        "duck_db": 0.0,
+    },
     "pad": {
         "hpf_hz": 240.0,
         "lpf_hz": 3800.0,
@@ -95,6 +107,8 @@ def infer_track_role(name: str, trk_type: str, avg_pitch: float = 60.0) -> str:
         return "pad"
     if any(k in n for k in ("dizi", "flute", "lead", "violin", "erhu", "melody")):
         return "lead"
+    if any(k in n for k in ("guzheng", "koto", "pipa", "shamisen")):
+        return "plucked_chinese"
     return "accompaniment"
 
 

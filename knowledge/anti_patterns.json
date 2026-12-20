@@ -73,6 +73,14 @@
       "root_cause": "Loose HPFs (bass 38 Hz, drums 65 Hz) let 40%-46% of drum/bass energy sit in 10-60 Hz; no master sub-sonic HPF existed before master_normalize makeup gain.",
       "fix": "Raise bass HPF to 65 Hz, percussion HPF to 90 Hz, and apply a 4th-order 55 Hz master sub-sonic safety HPF before master_normalize.",
       "evidence": "fusion_v6 10-60Hz dropped 22.7% -> 11.5%; chinese_v6 3.9% -> 1.8%; symphony_v7 1.3%"
+    },
+    {
+      "id": "anti-010-brittle-koto-guzheng-harshness",
+      "category": "soundfont",
+      "symptom": "Sharp, brittle, fatiguing metallic pluck in Chinese traditional mixes.",
+      "root_cause": "GM 107 (Koto/Guzheng) in MuseScore_General.sf2 peaks harshly at 2-5.5 kHz, made worse by accompaniment's +2 dB @ 4.5 kHz boost.",
+      "fix": "Route guzheng/koto/pipa/shamisen through dedicated plucked_chinese DSP profile (LPF 3.4 kHz, -5.5 dB @ 2.4 kHz, no high boost) and soften volume to ~0.82.",
+      "evidence": "chinese_v7_warm: 2-3.5kHz -55%, 3.5-5.5kHz -65%, 5.5-8kHz -82%, warm 500-1kHz body preserved"
     }
   ]
 }

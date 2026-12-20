@@ -3,34 +3,55 @@
   "family": "traditional",
   "name_zh": "中国风民乐团",
   "name_en": "Chinese Traditional",
-  "desc_zh": "古筝流水琶音起手，二胡/竹笛叙事主奏，琵琶点缀，高潮融入大鼓。",
-  "desc_en": "Flowing guzheng opens, erhu/dizi carry the melody, pipa ornaments, Chinese drum builds.",
+  "desc_zh": "温润古筝轻盈开场，竹笛中段接力，大提琴托底，大鼓仅在高潮克制推进，尾声回归古筝落幕。",
+  "desc_en": "Warm silk-toned guzheng opens & closes, flute relays Act B, cello anchors, restrained drum in climax.",
   "featured": true,
   "slots": {
-    "lead": {
-      "instrument": "erhu_lead",
-      "technique": "legato",
-      "enter_at": 0.15
-    },
     "arp": {
       "instrument": "guzheng_arp",
       "technique": "pluck_flow",
-      "enter_at": 0.0
+      "enter_at": 0.0,
+      "exit_at": 1.0,
+      "volume": 0.82,
+      "pan": -0.04,
+      "reverb": 0.28
+    },
+    "lead": {
+      "instrument": "erhu_lead",
+      "technique": "legato",
+      "octave_shift": -1,
+      "enter_at": 0.22,
+      "exit_at": 0.78,
+      "volume": 0.42,
+      "pan": -0.16,
+      "reverb": 0.36
     },
     "harmony": {
       "instrument": "dizi_strings",
       "technique": "sustain_pad",
-      "enter_at": 0.25
+      "enter_at": 0.16,
+      "exit_at": 0.84,
+      "volume": 0.24,
+      "pan": 0.24,
+      "reverb": 0.44
     },
     "bass": {
       "instrument": "pipa_bass",
-      "technique": "root_pluck",
-      "enter_at": 0.0
+      "technique": "sustain_bass",
+      "enter_at": 0.22,
+      "exit_at": 0.86,
+      "volume": 0.44,
+      "pan": 0.14,
+      "reverb": 0.28
     },
     "drums": {
       "instrument": "chinese_drum",
       "technique": "folk_pulse",
-      "enter_at": 0.35
+      "enter_at": 0.46,
+      "exit_at": 0.76,
+      "volume": 0.32,
+      "pan": 0.0,
+      "reverb": 0.34
     }
   }
 }
