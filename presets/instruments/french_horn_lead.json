@@ -1,0 +1,14 @@
+{
+  "id": "french_horn_lead",
+  "name": "French_Horn_Lead",
+  "family": "orchestral",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 60,
+  "default_technique": "heroic_legato",
+  "default_mix": {
+    "volume": 0.98,
+    "pan": -0.1,
+    "reverb": 0.42
+  }
+}

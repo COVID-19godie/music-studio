@@ -1,0 +1,14 @@
+{
+  "id": "erhu_lead",
+  "name": "Erhu_Lead",
+  "family": "traditional",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 73,
+  "default_technique": "legato",
+  "default_mix": {
+    "volume": 0.42,
+    "pan": -0.16,
+    "reverb": 0.36
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "festival_lead",
+  "name": "Festival_Lead",
+  "family": "electronic",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 81,
+  "default_technique": "heroic_legato",
+  "default_mix": {
+    "volume": 0.94,
+    "pan": 0.0,
+    "reverb": 0.34
+  }
+}

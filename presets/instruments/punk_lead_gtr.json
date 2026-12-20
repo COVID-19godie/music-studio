@@ -1,0 +1,14 @@
+{
+  "id": "punk_lead_gtr",
+  "name": "Punk_Lead_Gtr",
+  "family": "rock",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 30,
+  "default_technique": "punk_strum",
+  "default_mix": {
+    "volume": 0.94,
+    "pan": -0.22,
+    "reverb": 0.14
+  }
+}

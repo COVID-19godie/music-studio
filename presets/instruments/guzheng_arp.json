@@ -1,0 +1,14 @@
+{
+  "id": "guzheng_arp",
+  "name": "Guzheng_Arp",
+  "family": "traditional",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 107,
+  "default_technique": "pluck_flow",
+  "default_mix": {
+    "volume": 1.0,
+    "pan": -0.04,
+    "reverb": 0.2
+  }
+}

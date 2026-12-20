@@ -1,0 +1,14 @@
+{
+  "id": "power_chords",
+  "name": "Power_Chords",
+  "family": "rock",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 30,
+  "default_technique": "power_chord",
+  "default_mix": {
+    "volume": 0.7,
+    "pan": -0.32,
+    "reverb": 0.18
+  }
+}

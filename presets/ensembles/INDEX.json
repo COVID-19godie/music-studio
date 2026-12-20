@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "families": [
+    {
+      "id": "orchestral",
+      "zh": "交响管弦",
+      "en": "Orchestral"
+    },
+    {
+      "id": "traditional",
+      "zh": "国风与世界",
+      "en": "Traditional & World"
+    },
+    {
+      "id": "rock",
+      "zh": "摇滚与流行",
+      "en": "Rock / Pop / Indie"
+    },
+    {
+      "id": "jazz",
+      "zh": "爵士与复古",
+      "en": "Jazz & Retro"
+    },
+    {
+      "id": "electronic",
+      "zh": "电子与游戏",
+      "en": "Electronic & Game"
+    },
+    {
+      "id": "fusion",
+      "zh": "跨界融合",
+      "en": "Cross-Style Fusion"
+    }
+  ],
+  "count": 19,
+  "ensembles": [
+    {
+      "id": "symphony",
+      "file": "symphony.json",
+      "family": "orchestral",
+      "name_zh": "大编制交响乐队",
+      "name_en": "Symphony Orchestra",
+      "featured": true
+    },
+    {
+      "id": "chamber_strings",
+      "file": "chamber_strings.json",
+      "family": "orchestral",
+      "name_zh": "室内弦乐四重奏",
+      "name_en": "Chamber Strings",
+      "featured": false
+    },
+    {
+      "id": "cinematic_trailer",
+      "file": "cinematic_trailer.json",
+      "family": "orchestral",
+      "name_zh": "史诗电影预告片",
+      "name_en": "Cinematic Trailer",
+      "featured": true
+    },
+    {
+      "id": "chinese_traditional",
+      "file": "chinese_traditional.json",
+      "family": "traditional",
+      "name_zh": "中国风民乐团",
+      "name_en": "Chinese Traditional",
+      "featured": true
+    },
+    {
+      "id": "guofeng_rock",
+      "file": "guofeng_rock.json",
+      "family": "traditional",
+      "name_zh": "国风摇滚",
+      "name_en": "Guofeng Rock",
+      "featured": true
+    },
+    {
+      "id": "japanese_wagakki",
+      "file": "japanese_wagakki.json",
+      "family": "traditional",
+      "name_zh": "日式和风乐队",
+      "name_en": "Japanese Wagakki",
+      "featured": false
+    },
+    {
+      "id": "celtic_folk",
+      "file": "celtic_folk.json",
+      "family": "traditional",
+      "name_zh": "凯尔特民谣",
+      "name_en": "Celtic Folk",
+      "featured": false
+    },
+    {
+      "id": "rock_band",
+      "file": "rock_band.json",
+      "family": "rock",
+      "name_zh": "经典摇滚乐队",
+      "name_en": "Rock Band",
+      "featured": true
+    },
+    {
+      "id": "punk_band",
+      "file": "punk_band.json",
+      "family": "rock",
+      "name_zh": "高速朋克乐队",
+      "name_en": "Punk Band",
+      "featured": true
+    },
+    {
+      "id": "metal_band",
+      "file": "metal_band.json",
+      "family": "rock",
+      "name_zh": "重金属乐队",
+      "name_en": "Heavy Metal",
+      "featured": false
+    },
+    {
+      "id": "post_rock",
+      "file": "post_rock.json",
+      "family": "rock",
+      "name_zh": "氛围后摇",
+      "name_en": "Post-Rock",
+      "featured": false
+    },
+    {
+      "id": "acoustic_folk",
+      "file": "acoustic_folk.json",
+      "family": "rock",
+      "name_zh": "木吉他民谣",
+      "name_en": "Acoustic Folk",
+      "featured": false
+    },
+    {
+      "id": "jazz_trio",
+      "file": "jazz_trio.json",
+      "family": "jazz",
+      "name_zh": "爵士三重奏",
+      "name_en": "Jazz Trio",
+      "featured": true
+    },
+    {
+      "id": "big_band",
+      "file": "big_band.json",
+      "family": "jazz",
+      "name_zh": "爵士大乐队",
+      "name_en": "Jazz Big Band",
+      "featured": false
+    },
+    {
+      "id": "lofi_hiphop",
+      "file": "lofi_hiphop.json",
+      "family": "jazz",
+      "name_zh": "Lo-Fi 放松律动",
+      "name_en": "Lo-Fi Chillhop",
+      "featured": false
+    },
+    {
+      "id": "synthwave_80s",
+      "file": "synthwave_80s.json",
+      "family": "electronic",
+      "name_zh": "80s 合成器浪潮",
+      "name_en": "Synthwave 80s",
+      "featured": true
+    },
+    {
+      "id": "chiptune_8bit",
+      "file": "chiptune_8bit.json",
+      "family": "electronic",
+      "name_zh": "8-bit 复古游戏",
+      "name_en": "8-bit Chiptune",
+      "featured": false
+    },
+    {
+      "id": "edm_festival",
+      "file": "edm_festival.json",
+      "family": "electronic",
+      "name_zh": "电子舞曲 EDM",
+      "name_en": "EDM Festival",
+      "featured": false
+    },
+    {
+      "id": "fusion_erhu_symph_rock",
+      "file": "fusion_erhu_symph_rock.json",
+      "family": "fusion",
+      "name_zh": "跨界：二胡 × 古筝 × 交响 × 摇滚",
+      "name_en": "Fusion: Erhu × Guzheng × Symphony × Rock",
+      "featured": true
+    }
+  ]
+}

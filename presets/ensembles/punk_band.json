@@ -1,0 +1,36 @@
+{
+  "id": "punk_band",
+  "family": "rock",
+  "name_zh": "高速朋克乐队",
+  "name_en": "Punk Band",
+  "desc_zh": "密集失真下扫、拨片贝斯贴地狂奔、高能量疾速鼓点。",
+  "desc_en": "Tight distorted downstrokes, pick bass propulsion, and high-energy punk drums.",
+  "featured": true,
+  "slots": {
+    "lead": {
+      "instrument": "punk_lead_gtr",
+      "technique": "punk_strum",
+      "enter_at": 0.0
+    },
+    "arp": {
+      "instrument": "punk_rhythm_gtr",
+      "technique": "punk_strum",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "power_wall",
+      "technique": "power_chord",
+      "enter_at": 0.15
+    },
+    "bass": {
+      "instrument": "punk_pick_bass",
+      "technique": "root_eighth",
+      "enter_at": 0.0
+    },
+    "drums": {
+      "instrument": "punk_drums",
+      "technique": "punk_fast",
+      "enter_at": 0.05
+    }
+  }
+}

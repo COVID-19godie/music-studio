@@ -1,0 +1,31 @@
+{
+  "id": "chamber_strings",
+  "family": "orchestral",
+  "name_zh": "室内弦乐四重奏",
+  "name_en": "Chamber Strings",
+  "desc_zh": "温暖克制的近场弦乐对话，小提琴、中提琴、大提琴层次分明。",
+  "desc_en": "Intimate, warm chamber dialogue across violin, viola, and cello.",
+  "featured": false,
+  "slots": {
+    "lead": {
+      "instrument": "first_violin",
+      "technique": "legato",
+      "enter_at": 0.0
+    },
+    "arp": {
+      "instrument": "viola_arp",
+      "technique": "pizz_or_short",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "string_pad",
+      "technique": "sustain_pad",
+      "enter_at": 0.15
+    },
+    "bass": {
+      "instrument": "cello_anchor",
+      "technique": "sustain_bass",
+      "enter_at": 0.0
+    }
+  }
+}

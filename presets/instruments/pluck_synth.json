@@ -1,0 +1,14 @@
+{
+  "id": "pluck_synth",
+  "name": "Pluck_Synth",
+  "family": "electronic",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 80,
+  "default_technique": "driving_pulse",
+  "default_mix": {
+    "volume": 0.72,
+    "pan": 0.25,
+    "reverb": 0.28
+  }
+}

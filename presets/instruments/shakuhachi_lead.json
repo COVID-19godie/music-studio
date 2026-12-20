@@ -1,0 +1,14 @@
+{
+  "id": "shakuhachi_lead",
+  "name": "Shakuhachi_Lead",
+  "family": "traditional",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 77,
+  "default_technique": "legato",
+  "default_mix": {
+    "volume": 0.94,
+    "pan": -0.14,
+    "reverb": 0.36
+  }
+}

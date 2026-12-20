@@ -1,0 +1,36 @@
+{
+  "id": "lofi_hiphop",
+  "family": "jazz",
+  "name_zh": "Lo-Fi 放松律动",
+  "name_en": "Lo-Fi Chillhop",
+  "desc_zh": "柔和电钢琴与温暖低音铺底，配松弛摇摆的轻量鼓组。",
+  "desc_en": "Warm electric keys, soft sub bass, and relaxed head-nodding groove.",
+  "featured": false,
+  "slots": {
+    "lead": {
+      "instrument": "warm_ep",
+      "technique": "legato",
+      "enter_at": 0.0
+    },
+    "arp": {
+      "instrument": "music_box_keys",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "tape_pad",
+      "technique": "sustain_pad",
+      "enter_at": 0.1
+    },
+    "bass": {
+      "instrument": "soft_bass",
+      "technique": "sustain_bass",
+      "enter_at": 0.0
+    },
+    "drums": {
+      "instrument": "lofi_beat",
+      "technique": "lofi_groove",
+      "enter_at": 0.1
+    }
+  }
+}

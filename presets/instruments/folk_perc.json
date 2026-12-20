@@ -1,0 +1,14 @@
+{
+  "id": "folk_perc",
+  "name": "Folk_Perc",
+  "family": "traditional",
+  "default_role": "drums",
+  "type": "drums",
+  "program": 0,
+  "default_technique": "folk_pulse",
+  "default_mix": {
+    "volume": 0.68,
+    "pan": 0.0,
+    "reverb": 0.22
+  }
+}

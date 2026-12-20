@@ -1,0 +1,14 @@
+{
+  "id": "contrabass_low",
+  "name": "Contrabass_Low",
+  "family": "orchestral",
+  "default_role": "bass",
+  "type": "midi",
+  "program": 43,
+  "default_technique": "sustain_bass",
+  "default_mix": {
+    "volume": 0.92,
+    "pan": 0.0,
+    "reverb": 0.28
+  }
+}

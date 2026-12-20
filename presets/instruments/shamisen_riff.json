@@ -1,0 +1,14 @@
+{
+  "id": "shamisen_riff",
+  "name": "Shamisen_Riff",
+  "family": "traditional",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 106,
+  "default_technique": "pizz_or_short",
+  "default_mix": {
+    "volume": 0.66,
+    "pan": -0.28,
+    "reverb": 0.2
+  }
+}

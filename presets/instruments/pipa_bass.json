@@ -1,0 +1,14 @@
+{
+  "id": "pipa_bass",
+  "name": "Pipa_Bass",
+  "family": "traditional",
+  "default_role": "bass",
+  "type": "midi",
+  "program": 42,
+  "default_technique": "root_pluck",
+  "default_mix": {
+    "volume": 0.48,
+    "pan": 0.16,
+    "reverb": 0.26
+  }
+}

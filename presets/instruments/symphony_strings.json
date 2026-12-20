@@ -1,0 +1,14 @@
+{
+  "id": "symphony_strings",
+  "name": "Symphony_Strings",
+  "family": "fusion",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 48,
+  "default_technique": "sustain_pad",
+  "default_mix": {
+    "volume": 0.28,
+    "pan": 0.0,
+    "reverb": 0.48
+  }
+}

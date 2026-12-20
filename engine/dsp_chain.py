@@ -49,14 +49,14 @@ ROLE_MIX_PROFILES: dict[str, dict[str, float]] = {
     },
     "pad": {
         "hpf_hz": 240.0,
-        "lpf_hz": 7200.0,
-        "mid_dip_hz": 420.0,
-        "mid_dip_db": -4.0,
+        "lpf_hz": 3800.0,
+        "mid_dip_hz": 440.0,
+        "mid_dip_db": -5.2,
         "air_boost_hz": 0.0,
         "air_boost_db": 0.0,
         "comp_thresh": 0.36,
         "comp_ratio": 2.0,
-        "duck_db": 3.8,
+        "duck_db": 5.5,
     },
     "bass": {
         "hpf_hz": 38.0,
@@ -193,7 +193,7 @@ def master_normalize(master: np.ndarray, target_rms: float = 0.16, max_peak: flo
     """Loudness-match master output toward target_rms with soft tanh ceiling (for fair A/B tests)."""
     rms = float(np.sqrt(np.mean(master * master))) if len(master) else 0.0
     if rms > 1e-5:
-        gain = min(4.0, target_rms / rms)
+        gain = min(10.0, target_rms / rms)
         master = master * gain
     peak = float(np.max(np.abs(master))) if len(master) else 0.0
     if peak > max_peak:

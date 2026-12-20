@@ -1,0 +1,15 @@
+{
+  "id": "chip_lead",
+  "name": "Chip_Lead",
+  "family": "electronic",
+  "default_role": "lead",
+  "type": "chip",
+  "program": 80,
+  "default_technique": "pluck_flow",
+  "default_mix": {
+    "volume": 0.82,
+    "pan": -0.1,
+    "reverb": 0.12
+  },
+  "waveform": "square"
+}

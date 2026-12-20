@@ -1,0 +1,36 @@
+{
+  "id": "guofeng_rock",
+  "family": "traditional",
+  "name_zh": "国风摇滚",
+  "name_en": "Guofeng Rock",
+  "desc_zh": "二胡穿透失真吉他墙，古筝琶音交织摇滚鼓组，东方张力拉满。",
+  "desc_en": "Erhu cuts through distorted power chords with guzheng arpeggios and rock drums.",
+  "featured": true,
+  "slots": {
+    "lead": {
+      "instrument": "erhu_hero",
+      "technique": "legato",
+      "enter_at": 0.1
+    },
+    "arp": {
+      "instrument": "guzheng_flow",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "rock_guitar_wall",
+      "technique": "power_chord",
+      "enter_at": 0.3
+    },
+    "bass": {
+      "instrument": "pick_bass",
+      "technique": "root_eighth",
+      "enter_at": 0.2
+    },
+    "drums": {
+      "instrument": "rock_drums",
+      "technique": "rock_groove",
+      "enter_at": 0.2
+    }
+  }
+}

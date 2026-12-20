@@ -1,0 +1,14 @@
+{
+  "id": "nylon_melody",
+  "name": "Nylon_Melody",
+  "family": "rock",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 24,
+  "default_technique": "legato",
+  "default_mix": {
+    "volume": 0.92,
+    "pan": -0.15,
+    "reverb": 0.24
+  }
+}

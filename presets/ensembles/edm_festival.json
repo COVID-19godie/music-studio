@@ -1,0 +1,36 @@
+{
+  "id": "edm_festival",
+  "family": "electronic",
+  "name_zh": "电子舞曲 EDM",
+  "name_en": "EDM Festival",
+  "desc_zh": "明亮合成主音、宽广氛围铺底与强力四拍电子律动。",
+  "desc_en": "Bright synth lead, wide super-pad, driving bass, and energetic dance drums.",
+  "featured": false,
+  "slots": {
+    "lead": {
+      "instrument": "festival_lead",
+      "technique": "heroic_legato",
+      "enter_at": 0.2
+    },
+    "arp": {
+      "instrument": "pluck_synth",
+      "technique": "driving_pulse",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "wide_pad",
+      "technique": "sustain_pad",
+      "enter_at": 0.0
+    },
+    "bass": {
+      "instrument": "edm_sub_bass",
+      "technique": "root_eighth",
+      "enter_at": 0.2
+    },
+    "drums": {
+      "instrument": "edm_drums",
+      "technique": "punk_fast",
+      "enter_at": 0.2
+    }
+  }
+}

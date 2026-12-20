@@ -1,0 +1,14 @@
+{
+  "id": "staccato_strings",
+  "name": "Staccato_Strings",
+  "family": "orchestral",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 45,
+  "default_technique": "driving_pulse",
+  "default_mix": {
+    "volume": 0.78,
+    "pan": 0.2,
+    "reverb": 0.32
+  }
+}

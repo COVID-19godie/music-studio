@@ -1,0 +1,14 @@
+{
+  "id": "metal_solo_gtr",
+  "name": "Metal_Solo_Gtr",
+  "family": "rock",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 30,
+  "default_technique": "heroic_legato",
+  "default_mix": {
+    "volume": 0.96,
+    "pan": -0.1,
+    "reverb": 0.22
+  }
+}

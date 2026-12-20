@@ -1,0 +1,36 @@
+{
+  "id": "big_band",
+  "family": "jazz",
+  "name_zh": "爵士大乐队",
+  "name_en": "Jazz Big Band",
+  "desc_zh": "萨克斯主奏，铜管组和声爆发，大乐队摆动节奏。",
+  "desc_en": "Tenor sax lead backed by brass section punches and swinging rhythm section.",
+  "featured": false,
+  "slots": {
+    "lead": {
+      "instrument": "tenor_sax",
+      "technique": "heroic_legato",
+      "enter_at": 0.0
+    },
+    "arp": {
+      "instrument": "jazz_piano",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "brass_section",
+      "technique": "sustain_pad",
+      "enter_at": 0.25
+    },
+    "bass": {
+      "instrument": "walking_bass",
+      "technique": "root_eighth",
+      "enter_at": 0.0
+    },
+    "drums": {
+      "instrument": "bigband_drums",
+      "technique": "jazz_swing",
+      "enter_at": 0.0
+    }
+  }
+}

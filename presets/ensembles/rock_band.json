@@ -1,0 +1,36 @@
+{
+  "id": "rock_band",
+  "family": "rock",
+  "name_zh": "经典摇滚乐队",
+  "name_en": "Rock Band",
+  "desc_zh": "清音吉他开场，电贝斯与 6/8 摇滚鼓推进，副歌炸出失真强力和弦。",
+  "desc_en": "Clean guitar opens into electric bass, 6/8 rock kit, and soaring distorted power chords.",
+  "featured": true,
+  "slots": {
+    "lead": {
+      "instrument": "overdrive_lead",
+      "technique": "heroic_legato",
+      "enter_at": 0.15
+    },
+    "arp": {
+      "instrument": "clean_guitar_arp",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "power_chords",
+      "technique": "power_chord",
+      "enter_at": 0.35
+    },
+    "bass": {
+      "instrument": "rock_bass",
+      "technique": "root_eighth",
+      "enter_at": 0.15
+    },
+    "drums": {
+      "instrument": "rock_kit",
+      "technique": "rock_groove",
+      "enter_at": 0.15
+    }
+  }
+}

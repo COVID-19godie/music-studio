@@ -1,0 +1,15 @@
+{
+  "id": "chip_pad",
+  "name": "Chip_Pad",
+  "family": "electronic",
+  "default_role": "harmony",
+  "type": "chip",
+  "program": 81,
+  "default_technique": "sustain_pad",
+  "default_mix": {
+    "volume": 0.38,
+    "pan": -0.22,
+    "reverb": 0.16
+  },
+  "waveform": "sawtooth"
+}

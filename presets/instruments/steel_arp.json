@@ -1,0 +1,14 @@
+{
+  "id": "steel_arp",
+  "name": "Steel_Arp",
+  "family": "rock",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 25,
+  "default_technique": "pluck_flow",
+  "default_mix": {
+    "volume": 0.8,
+    "pan": 0.22,
+    "reverb": 0.24
+  }
+}

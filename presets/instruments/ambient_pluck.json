@@ -1,0 +1,14 @@
+{
+  "id": "ambient_pluck",
+  "name": "Ambient_Pluck",
+  "family": "rock",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 25,
+  "default_technique": "pluck_flow",
+  "default_mix": {
+    "volume": 0.74,
+    "pan": 0.28,
+    "reverb": 0.46
+  }
+}

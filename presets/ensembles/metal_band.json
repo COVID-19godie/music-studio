@@ -1,0 +1,38 @@
+{
+  "id": "metal_band",
+  "family": "rock",
+  "name_zh": "重金属乐队",
+  "name_en": "Heavy Metal",
+  "desc_zh": "厚重失真双吉他墙、低音贝斯轰鸣与双踩金属鼓点。",
+  "desc_en": "Massive dual distortion walls, rumbling bass, and double-kick metal drums.",
+  "featured": false,
+  "slots": {
+    "lead": {
+      "instrument": "metal_solo_gtr",
+      "technique": "heroic_legato",
+      "enter_at": 0.15
+    },
+    "arp": {
+      "instrument": "palm_mute_gtr",
+      "technique": "punk_strum",
+      "enter_at": 0.0,
+      "octave_shift": -1
+    },
+    "harmony": {
+      "instrument": "heavy_wall",
+      "technique": "power_chord",
+      "enter_at": 0.0,
+      "octave_shift": -1
+    },
+    "bass": {
+      "instrument": "metal_bass",
+      "technique": "root_eighth",
+      "enter_at": 0.0
+    },
+    "drums": {
+      "instrument": "double_kick",
+      "technique": "punk_fast",
+      "enter_at": 0.0
+    }
+  }
+}

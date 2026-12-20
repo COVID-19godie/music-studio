@@ -1,0 +1,14 @@
+{
+  "id": "acoustic_bass",
+  "name": "Acoustic_Bass",
+  "family": "traditional",
+  "default_role": "bass",
+  "type": "midi",
+  "program": 32,
+  "default_technique": "root_pluck",
+  "default_mix": {
+    "volume": 0.76,
+    "pan": 0.1,
+    "reverb": 0.18
+  }
+}

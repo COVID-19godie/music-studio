@@ -1,0 +1,14 @@
+{
+  "id": "cello_warm",
+  "name": "Cello_Warm",
+  "family": "rock",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 42,
+  "default_technique": "sustain_pad",
+  "default_mix": {
+    "volume": 0.54,
+    "pan": -0.25,
+    "reverb": 0.28
+  }
+}

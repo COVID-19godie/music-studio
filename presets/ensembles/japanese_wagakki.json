@@ -1,0 +1,36 @@
+{
+  "id": "japanese_wagakki",
+  "family": "traditional",
+  "name_zh": "日式和风乐队",
+  "name_en": "Japanese Wagakki",
+  "desc_zh": "尺八与三味线锋利对话，筝铺底，太鼓推动。",
+  "desc_en": "Shakuhachi and shamisen trade phrases over koto shimmer and taiko pulse.",
+  "featured": false,
+  "slots": {
+    "lead": {
+      "instrument": "shakuhachi_lead",
+      "technique": "legato",
+      "enter_at": 0.1
+    },
+    "arp": {
+      "instrument": "koto_arp",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "shamisen_riff",
+      "technique": "pizz_or_short",
+      "enter_at": 0.25
+    },
+    "bass": {
+      "instrument": "low_cello_drone",
+      "technique": "sustain_bass",
+      "enter_at": 0.0
+    },
+    "drums": {
+      "instrument": "taiko_drums",
+      "technique": "taiko_epic",
+      "enter_at": 0.2
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "warm_ep",
+  "name": "Warm_EP",
+  "family": "jazz",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 4,
+  "default_technique": "legato",
+  "default_mix": {
+    "volume": 0.88,
+    "pan": -0.1,
+    "reverb": 0.32
+  }
+}

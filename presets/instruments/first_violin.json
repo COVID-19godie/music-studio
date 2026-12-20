@@ -1,0 +1,14 @@
+{
+  "id": "first_violin",
+  "name": "First_Violin",
+  "family": "orchestral",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 40,
+  "default_technique": "legato",
+  "default_mix": {
+    "volume": 0.95,
+    "pan": -0.25,
+    "reverb": 0.26
+  }
+}

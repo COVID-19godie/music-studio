@@ -1,0 +1,14 @@
+{
+  "id": "delay_guitar",
+  "name": "Delay_Guitar",
+  "family": "rock",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 27,
+  "default_technique": "legato",
+  "default_mix": {
+    "volume": 0.9,
+    "pan": -0.22,
+    "reverb": 0.48
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "acoustic_folk",
+  "family": "rock",
+  "name_zh": "木吉他民谣",
+  "name_en": "Acoustic Folk",
+  "desc_zh": "温暖原声木吉他拨弦、大提琴轻托、松弛自然。",
+  "desc_en": "Warm steel-string guitar fingerpicking cushioned by gentle cello and light pulse.",
+  "featured": false,
+  "slots": {
+    "lead": {
+      "instrument": "nylon_melody",
+      "technique": "legato",
+      "enter_at": 0.0
+    },
+    "arp": {
+      "instrument": "steel_arp",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "cello_warm",
+      "technique": "sustain_pad",
+      "enter_at": 0.2
+    },
+    "bass": {
+      "instrument": "upright_bass",
+      "technique": "root_pluck",
+      "enter_at": 0.15
+    },
+    "drums": {
+      "instrument": "light_perc",
+      "technique": "folk_pulse",
+      "enter_at": 0.3
+    }
+  }
+}

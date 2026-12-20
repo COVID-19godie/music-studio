@@ -1,0 +1,14 @@
+{
+  "id": "muted_horn",
+  "name": "Muted_Horn",
+  "family": "jazz",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 59,
+  "default_technique": "sustain_pad",
+  "default_mix": {
+    "volume": 0.48,
+    "pan": -0.25,
+    "reverb": 0.3
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "music_box_keys",
+  "name": "Music_Box_Keys",
+  "family": "jazz",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 10,
+  "default_technique": "pluck_flow",
+  "default_mix": {
+    "volume": 0.62,
+    "pan": 0.25,
+    "reverb": 0.36
+  }
+}

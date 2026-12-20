@@ -1,0 +1,14 @@
+{
+  "id": "punk_pick_bass",
+  "name": "Punk_Pick_Bass",
+  "family": "rock",
+  "default_role": "bass",
+  "type": "midi",
+  "program": 34,
+  "default_technique": "root_eighth",
+  "default_mix": {
+    "volume": 0.66,
+    "pan": 0.0,
+    "reverb": 0.06
+  }
+}

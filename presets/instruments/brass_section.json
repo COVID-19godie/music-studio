@@ -1,0 +1,14 @@
+{
+  "id": "brass_section",
+  "name": "Brass_Section",
+  "family": "jazz",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 61,
+  "default_technique": "sustain_pad",
+  "default_mix": {
+    "volume": 0.7,
+    "pan": -0.24,
+    "reverb": 0.28
+  }
+}

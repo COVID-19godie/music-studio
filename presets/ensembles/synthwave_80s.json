@@ -1,0 +1,36 @@
+{
+  "id": "synthwave_80s",
+  "family": "electronic",
+  "name_zh": "80s 合成器浪潮",
+  "name_en": "Synthwave 80s",
+  "desc_zh": "模拟锯齿主音、霓虹铺底、脉冲低音与复古电子鼓。",
+  "desc_en": "Analog saw lead, neon pads, pulsing synth bass, and retro electronic drums.",
+  "featured": true,
+  "slots": {
+    "lead": {
+      "instrument": "analog_lead",
+      "technique": "legato",
+      "enter_at": 0.15
+    },
+    "arp": {
+      "instrument": "synth_arp",
+      "technique": "driving_pulse",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "neon_pad",
+      "technique": "sustain_pad",
+      "enter_at": 0.0
+    },
+    "bass": {
+      "instrument": "synth_bass",
+      "technique": "root_eighth",
+      "enter_at": 0.1
+    },
+    "drums": {
+      "instrument": "retro_drums",
+      "technique": "rock_groove",
+      "enter_at": 0.15
+    }
+  }
+}

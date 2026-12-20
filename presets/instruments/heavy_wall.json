@@ -1,0 +1,14 @@
+{
+  "id": "heavy_wall",
+  "name": "Heavy_Wall",
+  "family": "rock",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 30,
+  "default_technique": "power_chord",
+  "default_mix": {
+    "volume": 0.8,
+    "pan": -0.38,
+    "reverb": 0.14
+  }
+}
