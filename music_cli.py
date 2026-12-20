@@ -152,6 +152,9 @@ def main() -> None:
     p_chk = sub.add_parser("check")
     p_chk.add_argument("session")
 
+    p_ir = sub.add_parser("ir")
+    p_ir.add_argument("session")
+
     p_exp = sub.add_parser("export-midi")
     p_exp.add_argument("session")
 
@@ -209,6 +212,8 @@ def main() -> None:
         _print(http_json("POST", f"/sessions/{args.session}/redo"))
     elif args.cmd == "check":
         _print(http_json("GET", f"/sessions/{args.session}/check"))
+    elif args.cmd == "ir":
+        _print(http_json("GET", f"/sessions/{args.session}/ir"))
     elif args.cmd == "export-midi":
         _print(http_json("POST", f"/sessions/{args.session}/export-midi"))
     elif args.cmd == "render":

@@ -112,7 +112,30 @@ music-studio/
 
 ---
 
+## 7. 待办与好点子池（Ideas & Backlog — 随时修订）
+
+- **可插拔声库注册表（`engine/voicebanks.py`）**：统一扫描 `voicebanks/` 下任意 DiffSinger ONNX 目录（自动读取 `dsconfig.yaml` / `dsdur` / `dspitch` / `dsvariance`），CLI / MCP / Web UI 一键切换歌手（如 `qixuan` ↔ `chiaki`）做同条件盲听对比。
+- **可插拔人声效果预设（`engine/vocal_fx.py`）**：提供克制、真实的混响/EQ 预设（`dry` / `intimate_room` / `vocal_plate` / `ballad_hall`），默认克制不滥用大厅混响。
+- **可插拔原唱驱动对齐器**：支持 `GTSinger json` / `SOFA`（自动中文歌词强制对齐）/ `WORLD Harvest`（纯数学 F0 + 乐句起音），统一输出 `vocal_blueprint.json` 并默认**韵母卡拍锚定（Vowel-Anchored Preutterance）**。
+- **可插拔音色转换后端（可选 `RVC / Applio`）**：等 Windows RTX 5060 在线后，把白盒 `DiffSinger` 渲染出的干声接入 RVC CLI 洗成目标真人音色。
+- **非二次元真·华语流行人声路线（避开 ACG/游戏角色声库）**：
+  - 开源路线：用魔搭 `wenet/opencpop` 或 `GTSinger`（`ZH-Alto-1` / `ZH-Tenor-1`）在 RTX 5060 上自训/微调专属 `DiffSinger` 声库（或用本人/获授权干声）。
+  - 商用白盒插槽：预留外部 `.mid`/`.ustx` → WAV 分轨接入（如 ACE Studio / Synthesizer V）。
+
+---
+
 ## 6. 变更记录
 
 - `2026-12-20`：完成 `/grill-me` 需求对齐与 Codex 架构咨询，确立「纯传统数学 DSP（零神经网络）+ 多轨 MIDI/库乐队接力 + 6 大风格预设 + 轻量 Web 试听 UI」v1 方案。
 - `2026-12-20`：补充非神经歌声转换调研结论（与 Codex 交叉分析 VocaListener / Sinsy / Sprocket / WORLD / kNN-VC），新增可选 Phase 6 `svc_classical_lab` 实验路线。
+- `2026-12-20`：在分支 `feat/musicir-mix-ab` 落地 **`MusicIR` 语义提取（`engine/music_ir.py`）** + **纯 DSP 混音/母带链（`engine/dsp_chain.py`：分频 EQ 避让、压缩、动态主奏 Ducking、RMS 归一化软限幅）**，并生成 `demo_jiangnan` vs `demo_jiangnan_v2_clean` 同流程 A/B 对比成品；新增 `PROJECT_MEMORY.md` 与 `AGENTS.md`。
+- `2026-12-20`：音源升级至 **206 MB `MuseScore_General.sf2`**（`engine/synth_sf2.py` 自动优先选择）；修复 `engine/midi_io.py` 中文轨道名 `latin-1` 编码报错；完成两首高质量样片渲染：《星际穿越 · Cornfield Chase》（真实开源 MIDI，1,311 音符，`128.6s`）与《渔舟唱晚》（D 宫五声多段 Rubato/刮奏/摇指/竹笛呼应，`39.2s`）。
+- `2026-12-20`：修复 FluidSynth 默认双重混响/合唱导致发糊的问题（`-R 0 -C 0` + 短早期反射 + 低中频去闷 + 高频提亮）；安装 **OpenUtau 0.1.576** + 中文 CVVC 声库 **`hitsuboku-kumi-chn`**（A3/D4/A4/D5），用纯数学 **WORLD 声码器（零神经网络）** 成功合成真唱中文歌词的《茉莉花》试听成品。
+- `2026-12-20`：`/grill-me` 达成新架构共识：**拒绝黑盒端到端（Suno/Udio），拥抱「白盒可控」神经组件**。优先级：① **DiffSinger 中文歌声**（双分支：`feat/diffsinger-openutau-onnx` 本地 MacBook 秒级推理 + `feat/diffsinger-pytorch-lab` 独立 PyTorch / RTX 5060 实验），保留 `WORLD` 作纯数学对照；② **Demucs + Basic Pitch 逆向拆歌**（优先调度 Windows RTX 5060，离线回退本地）。
+- `2026-12-20`：在 `feat/diffsinger-openutau-onnx` 分支跑通 **绮萱 `Qixuan v2.7.0` DiffSinger ONNX + `NSF-HiFiGAN 2025.02` 声码器**（本机 MacBook Air CPU 全程仅 **13 秒**），输出与 `molihua_world` 同曲、同伴奏、同响度（`target_rms=0.15`）的 A/B 对比成品。
+- `2026-12-20`：定位并修复 DiffSinger v1 硬编码 `breathiness/voicing` 偏高 +47 dB 导致的噪墙问题，接齐完整 **4 阶段白盒管线（显式 `SP/AP` 断句换气 → `dspitch` 真人滑音/颤音 → `dsvariance` 气声/清浊音 → `acoustic` 32 步扩散 → `NSF-HiFiGAN`）**，输出 `molihua_diffsinger_v3`（20 秒）。
+- `2026-12-20`：完成 **`DiffSinger v4` 完整 5 阶段管线**（补齐 **`dsdur` 真人音素时长预测器** + 移除生硬句中停顿 + 36 步扩散，`23s` 出成品）；确认下一步 **2+3 路线**：换成熟中文声库（`CHiAKi` / `LIEE`）+ 接 **Windows RTX 5060 `Applio/RVC` 无头 CLI** 洗音色（当前 `win` 暂离线/超时，待唤醒或走 `macmini` 跳板 `192.168.9.131`）。
+- `2026-12-20`：验证「原唱驱动」拍子与音高提取模块 **[`engine/vocal_extract.py`](engine/vocal_extract.py)**（`WORLD Harvest` 逐帧 F0 + 乐句停顿 + 音节起音检测，对齐 DiffSinger `512/44100` 帧网格）；在 `molihua_diffsinger_v4` 上实测精准抓出 `18/19` 个起音点、音高误差 `< 0.08` 半音；已定位官方中文歌声强制对齐器 **`qiuqiao/SOFA v1.0.1` (`pretrained_mandarin_singing.zip`, 359.4 MB)**。
+- `2026-12-20`：**端到端验证成功（`GTSinger` 真人原唱《大鱼》驱动白盒 `DiffSinger`）**：提取 `Chinese/ZH-Alto-1/Vibrato/大鱼` 的真实音素时长 + 真实 `F0` 曲线 + 真实 `<AP>` 换气，13 秒渲染出与原唱逐字咬合、同响度的 `sessions/dayu_ab/diffsinger_driven.mp3`（脚本 [`examples/render_dayu_driven.py`](examples/render_dayu_driven.py)）。
+- `2026-12-20`：落实「韵母卡拍锚定」+「去沙哑（气声 `-10 dB`）」+「克制混响 + 可插拔架构」共识；启动下载成熟中文多语种声库 **`CHiAKi`（`chiakic/chiaki-diffsinger`）** 进行同条件 A/B 对比。
+- `2026-12-20`：落地可插拔模块 [`engine/voicebanks.py`](engine/voicebanks.py)（自动扫描发现 `chiaki` 与 `qixuan`）与 [`engine/vocal_fx.py`](engine/vocal_fx.py)（`dry` / `intimate_room` / `vocal_plate` / `ballad_hall`）；完成 **《大鱼》同调同蓝图同混响 `Qixuan` vs `CHiAKi` 对比渲染**（`CHiAKi` 全程仅 **8 秒**，中低音胸腔共鸣明显更厚实成熟）。

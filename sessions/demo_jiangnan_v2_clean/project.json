@@ -1,0 +1,854 @@
+{
+  "id": "demo_jiangnan_v2_clean",
+  "title": "Jiangnan Moon B (MusicIR Clean Mix)",
+  "style": "chinese_traditional",
+  "key": "G",
+  "scale": "pentatonic_major",
+  "ppq": 480,
+  "bpm": 76.0,
+  "time_sig_num": 4,
+  "time_sig_den": 4,
+  "tempo_map": [
+    {
+      "tick": 0,
+      "bpm": 76.0
+    }
+  ],
+  "time_sig_map": [
+    {
+      "tick": 0,
+      "numerator": 4,
+      "denominator": 4
+    }
+  ],
+  "tracks": [
+    {
+      "id": "trk_4895a7c0",
+      "name": "Guzheng",
+      "type": "midi",
+      "channel": 0,
+      "program": 107,
+      "notes": [
+        {
+          "id": "n_0c0168d3",
+          "pitch": 55,
+          "start_beat": 0.0,
+          "duration_beat": 0.625,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_14fef3a9",
+          "pitch": 59,
+          "start_beat": 0.5,
+          "duration_beat": 0.625,
+          "velocity": 66,
+          "vowel": null
+        },
+        {
+          "id": "n_7ed274b6",
+          "pitch": 62,
+          "start_beat": 1.0,
+          "duration_beat": 0.625,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_6669dee1",
+          "pitch": 59,
+          "start_beat": 1.5,
+          "duration_beat": 0.625,
+          "velocity": 66,
+          "vowel": null
+        },
+        {
+          "id": "n_fe2d9f28",
+          "pitch": 55,
+          "start_beat": 2.0,
+          "duration_beat": 0.625,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_99f4d57a",
+          "pitch": 59,
+          "start_beat": 2.5,
+          "duration_beat": 0.625,
+          "velocity": 66,
+          "vowel": null
+        },
+        {
+          "id": "n_03b92022",
+          "pitch": 62,
+          "start_beat": 3.0,
+          "duration_beat": 0.625,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_57bd373b",
+          "pitch": 59,
+          "start_beat": 3.5,
+          "duration_beat": 0.625,
+          "velocity": 66,
+          "vowel": null
+        },
+        {
+          "id": "n_e7caa903",
+          "pitch": 52,
+          "start_beat": 4.0,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_fefcd439",
+          "pitch": 55,
+          "start_beat": 4.333333333333333,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 66,
+          "vowel": null
+        },
+        {
+          "id": "n_ab509147",
+          "pitch": 59,
+          "start_beat": 4.666666666666667,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_d1b5878f",
+          "pitch": 62,
+          "start_beat": 5.0,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 66,
+          "vowel": null
+        },
+        {
+          "id": "n_040cbc19",
+          "pitch": 59,
+          "start_beat": 5.333333333333333,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_c8f83672",
+          "pitch": 55,
+          "start_beat": 5.666666666666666,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 66,
+          "vowel": null
+        },
+        {
+          "id": "n_157f60f3",
+          "pitch": 52,
+          "start_beat": 6.0,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_9af50fdb",
+          "pitch": 55,
+          "start_beat": 6.333333333333333,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 66,
+          "vowel": null
+        },
+        {
+          "id": "n_e89a3f30",
+          "pitch": 59,
+          "start_beat": 6.666666666666666,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_3df400ee",
+          "pitch": 62,
+          "start_beat": 7.0,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 66,
+          "vowel": null
+        },
+        {
+          "id": "n_259ff549",
+          "pitch": 59,
+          "start_beat": 7.333333333333333,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_c1145e3e",
+          "pitch": 55,
+          "start_beat": 7.666666666666666,
+          "duration_beat": 0.41666666666666663,
+          "velocity": 66,
+          "vowel": null
+        },
+        {
+          "id": "n_4b9cac36",
+          "pitch": 48,
+          "start_beat": 8.0,
+          "duration_beat": 0.9,
+          "velocity": 58,
+          "vowel": null
+        },
+        {
+          "id": "n_18797969",
+          "pitch": 55,
+          "start_beat": 8.5,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_3f160694",
+          "pitch": 60,
+          "start_beat": 9.0,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_9d607dca",
+          "pitch": 52,
+          "start_beat": 9.5,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_730d9c15",
+          "pitch": 55,
+          "start_beat": 10.0,
+          "duration_beat": 0.9,
+          "velocity": 58,
+          "vowel": null
+        },
+        {
+          "id": "n_f542f02d",
+          "pitch": 60,
+          "start_beat": 10.5,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_d62a624c",
+          "pitch": 52,
+          "start_beat": 11.0,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_b4d86081",
+          "pitch": 55,
+          "start_beat": 11.5,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_3cc15e09",
+          "pitch": 50,
+          "start_beat": 12.0,
+          "duration_beat": 0.9,
+          "velocity": 58,
+          "vowel": null
+        },
+        {
+          "id": "n_d0d406eb",
+          "pitch": 57,
+          "start_beat": 12.5,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_3772556b",
+          "pitch": 62,
+          "start_beat": 13.0,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_8a680f64",
+          "pitch": 55,
+          "start_beat": 13.5,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_5dfe2252",
+          "pitch": 57,
+          "start_beat": 14.0,
+          "duration_beat": 0.9,
+          "velocity": 58,
+          "vowel": null
+        },
+        {
+          "id": "n_7c4b9fba",
+          "pitch": 62,
+          "start_beat": 14.5,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_ae43a755",
+          "pitch": 55,
+          "start_beat": 15.0,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        },
+        {
+          "id": "n_f8bb3958",
+          "pitch": 57,
+          "start_beat": 15.5,
+          "duration_beat": 0.9,
+          "velocity": 48,
+          "vowel": null
+        }
+      ],
+      "ccs": [],
+      "mixer": {
+        "volume": 0.78,
+        "pan": -0.25,
+        "mute": false,
+        "solo": false,
+        "reverb": 0.3
+      },
+      "vocal": {
+        "mode": "formant",
+        "default_vowel": "a",
+        "vibrato_rate_hz": 5.4,
+        "vibrato_depth_cents": 22.0,
+        "vibrato_delay_sec": 0.14,
+        "breathiness": 0.09,
+        "formant_shift": 1.0,
+        "portamento_sec": 0.045,
+        "reference_wav": null
+      },
+      "chip": {
+        "waveform": "pulse25",
+        "attack_sec": 0.005,
+        "decay_sec": 0.06,
+        "sustain_level": 0.65,
+        "release_sec": 0.04,
+        "bit_depth": 8
+      }
+    },
+    {
+      "id": "trk_51f88bb2",
+      "name": "Dizi",
+      "type": "midi",
+      "channel": 1,
+      "program": 73,
+      "notes": [
+        {
+          "id": "n_51fa3236",
+          "pitch": 79,
+          "start_beat": 8.0,
+          "duration_beat": 1.5,
+          "velocity": 82,
+          "vowel": null
+        },
+        {
+          "id": "n_7eb4ee7a",
+          "pitch": 81,
+          "start_beat": 9.5,
+          "duration_beat": 0.5,
+          "velocity": 76,
+          "vowel": null
+        },
+        {
+          "id": "n_722321db",
+          "pitch": 83,
+          "start_beat": 10.0,
+          "duration_beat": 1.0,
+          "velocity": 84,
+          "vowel": null
+        },
+        {
+          "id": "n_f10bc59f",
+          "pitch": 86,
+          "start_beat": 11.0,
+          "duration_beat": 1.0,
+          "velocity": 88,
+          "vowel": null
+        },
+        {
+          "id": "n_9ec1f3fa",
+          "pitch": 83,
+          "start_beat": 12.0,
+          "duration_beat": 1.0,
+          "velocity": 78,
+          "vowel": null
+        },
+        {
+          "id": "n_89ed7be2",
+          "pitch": 81,
+          "start_beat": 13.0,
+          "duration_beat": 1.0,
+          "velocity": 74,
+          "vowel": null
+        },
+        {
+          "id": "n_d2decf27",
+          "pitch": 79,
+          "start_beat": 14.0,
+          "duration_beat": 2.0,
+          "velocity": 72,
+          "vowel": null
+        }
+      ],
+      "ccs": [],
+      "mixer": {
+        "volume": 0.92,
+        "pan": 0.12,
+        "mute": false,
+        "solo": false,
+        "reverb": 0.38
+      },
+      "vocal": {
+        "mode": "formant",
+        "default_vowel": "a",
+        "vibrato_rate_hz": 5.4,
+        "vibrato_depth_cents": 22.0,
+        "vibrato_delay_sec": 0.14,
+        "breathiness": 0.09,
+        "formant_shift": 1.0,
+        "portamento_sec": 0.045,
+        "reference_wav": null
+      },
+      "chip": {
+        "waveform": "pulse25",
+        "attack_sec": 0.005,
+        "decay_sec": 0.06,
+        "sustain_level": 0.65,
+        "release_sec": 0.04,
+        "bit_depth": 8
+      }
+    },
+    {
+      "id": "trk_6450a3b6",
+      "name": "Strings_Pad",
+      "type": "midi",
+      "channel": 2,
+      "program": 48,
+      "notes": [
+        {
+          "id": "n_a16b046a",
+          "pitch": 55,
+          "start_beat": 0.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_a8806b1f",
+          "pitch": 59,
+          "start_beat": 0.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_a0658a64",
+          "pitch": 62,
+          "start_beat": 0.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_03dc5744",
+          "pitch": 52,
+          "start_beat": 4.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_d84ddd60",
+          "pitch": 55,
+          "start_beat": 4.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_45d6ef93",
+          "pitch": 59,
+          "start_beat": 4.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_c415b471",
+          "pitch": 62,
+          "start_beat": 4.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_202d7973",
+          "pitch": 48,
+          "start_beat": 8.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_db0db4da",
+          "pitch": 52,
+          "start_beat": 8.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_5e327eb1",
+          "pitch": 55,
+          "start_beat": 8.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_fdb444c2",
+          "pitch": 62,
+          "start_beat": 8.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_d562c9c9",
+          "pitch": 50,
+          "start_beat": 12.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_00fe825e",
+          "pitch": 55,
+          "start_beat": 12.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        },
+        {
+          "id": "n_e44fa010",
+          "pitch": 57,
+          "start_beat": 12.0,
+          "duration_beat": 3.84,
+          "velocity": 44,
+          "vowel": null
+        }
+      ],
+      "ccs": [],
+      "mixer": {
+        "volume": 0.34,
+        "pan": 0.0,
+        "mute": false,
+        "solo": false,
+        "reverb": 0.48
+      },
+      "vocal": {
+        "mode": "formant",
+        "default_vowel": "a",
+        "vibrato_rate_hz": 5.4,
+        "vibrato_depth_cents": 22.0,
+        "vibrato_delay_sec": 0.14,
+        "breathiness": 0.09,
+        "formant_shift": 1.0,
+        "portamento_sec": 0.045,
+        "reference_wav": null
+      },
+      "chip": {
+        "waveform": "pulse25",
+        "attack_sec": 0.005,
+        "decay_sec": 0.06,
+        "sustain_level": 0.65,
+        "release_sec": 0.04,
+        "bit_depth": 8
+      }
+    },
+    {
+      "id": "trk_07c97040",
+      "name": "Percussion",
+      "type": "drums",
+      "channel": 9,
+      "program": 0,
+      "notes": [
+        {
+          "id": "n_ca1ff8e2",
+          "pitch": 45,
+          "start_beat": 0.0,
+          "duration_beat": 0.25,
+          "velocity": 56,
+          "vowel": null
+        },
+        {
+          "id": "n_0d2ddc0f",
+          "pitch": 45,
+          "start_beat": 2.5,
+          "duration_beat": 0.25,
+          "velocity": 56,
+          "vowel": null
+        },
+        {
+          "id": "n_6afcd74e",
+          "pitch": 76,
+          "start_beat": 1.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_ebda301b",
+          "pitch": 76,
+          "start_beat": 2.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_3c3dc5ea",
+          "pitch": 76,
+          "start_beat": 3.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_29d95f78",
+          "pitch": 76,
+          "start_beat": 3.5,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_c01f77a1",
+          "pitch": 51,
+          "start_beat": 0.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_3c5c147e",
+          "pitch": 45,
+          "start_beat": 4.0,
+          "duration_beat": 0.25,
+          "velocity": 56,
+          "vowel": null
+        },
+        {
+          "id": "n_20407a9a",
+          "pitch": 45,
+          "start_beat": 6.5,
+          "duration_beat": 0.25,
+          "velocity": 56,
+          "vowel": null
+        },
+        {
+          "id": "n_3a28a7e2",
+          "pitch": 76,
+          "start_beat": 5.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_383e7f9e",
+          "pitch": 76,
+          "start_beat": 6.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_b7a468e0",
+          "pitch": 76,
+          "start_beat": 7.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_2cbca8a5",
+          "pitch": 76,
+          "start_beat": 7.5,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_7cdd9316",
+          "pitch": 51,
+          "start_beat": 4.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_98bbb76c",
+          "pitch": 45,
+          "start_beat": 8.0,
+          "duration_beat": 0.25,
+          "velocity": 56,
+          "vowel": null
+        },
+        {
+          "id": "n_45e43d8f",
+          "pitch": 45,
+          "start_beat": 10.5,
+          "duration_beat": 0.25,
+          "velocity": 56,
+          "vowel": null
+        },
+        {
+          "id": "n_d74c7743",
+          "pitch": 76,
+          "start_beat": 9.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_6eb00f89",
+          "pitch": 76,
+          "start_beat": 10.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_3dbf5c8f",
+          "pitch": 76,
+          "start_beat": 11.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_0b0866ad",
+          "pitch": 76,
+          "start_beat": 11.5,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_82b812c8",
+          "pitch": 51,
+          "start_beat": 8.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_bcdf3f68",
+          "pitch": 45,
+          "start_beat": 12.0,
+          "duration_beat": 0.25,
+          "velocity": 56,
+          "vowel": null
+        },
+        {
+          "id": "n_8f0bdfb1",
+          "pitch": 45,
+          "start_beat": 14.5,
+          "duration_beat": 0.25,
+          "velocity": 56,
+          "vowel": null
+        },
+        {
+          "id": "n_2cb2dd98",
+          "pitch": 76,
+          "start_beat": 13.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_428d648e",
+          "pitch": 76,
+          "start_beat": 14.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_96d01ee0",
+          "pitch": 76,
+          "start_beat": 15.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_7fea624d",
+          "pitch": 76,
+          "start_beat": 15.5,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        },
+        {
+          "id": "n_0a0dcb16",
+          "pitch": 51,
+          "start_beat": 12.0,
+          "duration_beat": 0.25,
+          "velocity": 40,
+          "vowel": null
+        }
+      ],
+      "ccs": [],
+      "mixer": {
+        "volume": 0.36,
+        "pan": 0.25,
+        "mute": false,
+        "solo": false,
+        "reverb": 0.22
+      },
+      "vocal": {
+        "mode": "formant",
+        "default_vowel": "a",
+        "vibrato_rate_hz": 5.4,
+        "vibrato_depth_cents": 22.0,
+        "vibrato_delay_sec": 0.14,
+        "breathiness": 0.09,
+        "formant_shift": 1.0,
+        "portamento_sec": 0.045,
+        "reference_wav": null
+      },
+      "chip": {
+        "waveform": "pulse25",
+        "attack_sec": 0.005,
+        "decay_sec": 0.06,
+        "sustain_level": 0.65,
+        "release_sec": 0.04,
+        "bit_depth": 8
+      }
+    }
+  ],
+  "master_gain": 0.95,
+  "sample_rate": 44100,
+  "created_at": "2026-12-20T01:14:30.130119+00:00",
+  "updated_at": "2026-12-20T01:14:30.858079+00:00"
+}

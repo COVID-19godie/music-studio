@@ -9,6 +9,13 @@ from typing import Any
 import numpy as np
 from scipy.io import wavfile
 
+from engine.dsp_chain import (
+    apply_dynamic_ducking,
+    compute_lead_envelope,
+    infer_track_role,
+    master_normalize,
+    process_track_dsp,
+)
 from engine.project import Project, Track
 from engine.synth_chip import render_chip_track
 from engine.synth_sf2 import find_soundfont, fluidsynth_available, render_sf2_track
@@ -40,19 +47,23 @@ def _load_stereo_float(path: Path, target_sr: int) -> np.ndarray:
 
 
 def _apply_simple_reverb(stereo: np.ndarray, sr: int, amount: float) -> np.ndarray:
-    """Lightweight Schroeder-style multi-tap comb reverb (pure NumPy, zero deps)."""
-    if amount <= 0.01:
+    """Clean, subtle early-reflection room reverb (prevents muddy comb wash)."""
+    if amount <= 0.02:
         return stereo
     wet = np.zeros_like(stereo)
-    taps = [(0.0297, 0.42), (0.0431, 0.36), (0.0673, 0.28), (0.1019, 0.20), (0.149, 0.14)]
+    taps = [(0.019, 0.34), (0.031, 0.26), (0.047, 0.18), (0.071, 0.11)]
     for delay_sec, gain in taps:
         d = int(delay_sec * sr)
         if d <= 0 or d >= len(stereo):
             continue
-        # Slight stereo cross-feed for spaciousness
-        wet[d:, 0] += gain * (0.75 * stereo[:-d, 0] + 0.25 * stereo[:-d, 1])
-        wet[d:, 1] += gain * (0.75 * stereo[:-d, 1] + 0.25 * stereo[:-d, 0])
-    return stereo * (1.0 - 0.28 * amount) + wet * (0.55 * amount)
+        wet[d:, 0] += gain * (0.7 * stereo[:-d, 0] + 0.3 * stereo[:-d, 1])
+        wet[d:, 1] += gain * (0.7 * stereo[:-d, 1] + 0.3 * stereo[:-d, 0])
+    # High-pass the wet tail softly so reverb never adds low-mid mud
+    from scipy.signal import butter, sosfilt
+    sos_hp = butter(1, 320.0, btype="highpass", fs=sr, output="sos")
+    wet[:, 0] = sosfilt(sos_hp, wet[:, 0])
+    wet[:, 1] = sosfilt(sos_hp, wet[:, 1])
+    return stereo * (1.0 - 0.12 * amount) + wet * (0.28 * amount)
 
 
 def _apply_pan_gain(stereo: np.ndarray, volume: float, pan: float) -> np.ndarray:
@@ -110,32 +121,41 @@ def render_project(
         stem_arrays.append((trk, arr))
 
     max_len = int(np.ceil((project.beat_to_sec(project.total_beats()) + 2.2) * sr))
+
+    # Step 1 (Mixing Engineer): infer role per track & run EQ carving + compression
+    processed: list[tuple[Track, str, np.ndarray]] = []
+    lead_arrays: list[np.ndarray] = []
+    for trk, arr in stem_arrays:
+        avg_p = float(np.mean([n.pitch for n in trk.notes])) if trk.notes else 60.0
+        role = infer_track_role(trk.name, trk.type, avg_p)
+        dsp_arr = process_track_dsp(arr[:max_len], sr, role)
+        processed.append((trk, role, dsp_arr))
+        audible = trk.mixer.solo if has_solo else (not trk.mixer.mute)
+        if audible and role in ("lead", "vocal"):
+            lead_arrays.append(dsp_arr)
+
+    # Step 2 (Dynamic Ducking): carve breathing room whenever lead/vocal plays
+    lead_env = compute_lead_envelope(lead_arrays, max_len, sr)
     master = np.zeros((max_len, 2), dtype=np.float32)
 
-    for trk, arr in stem_arrays:
+    for trk, role, dsp_arr in processed:
         audible = trk.mixer.solo if has_solo else (not trk.mixer.mute)
         if not audible:
             continue
-        panned = _apply_pan_gain(arr[:max_len], trk.mixer.volume, trk.mixer.pan)
+        ducked = apply_dynamic_ducking(dsp_arr, lead_env, role)
+        panned = _apply_pan_gain(ducked, trk.mixer.volume, trk.mixer.pan)
         master[: len(panned)] += panned
 
-    # Gentle fade-out on the last 0.6s so reverb tail closes cleanly
-    fade_len = min(max_len, int(0.6 * sr))
+    # Gentle fade-out on the last 0.7s so reverb tail closes cleanly
+    fade_len = min(max_len, int(0.7 * sr))
     if fade_len > 1:
         fade = np.linspace(1.0, 0.0, fade_len, dtype=np.float32)[:, None]
         master[-fade_len:] *= fade
 
-    # Normalize quiet mixes toward comfortable playback loudness (-1.4 dBFS peak)
-    raw_peak = float(np.max(np.abs(master))) if len(master) else 0.0
-    if 0.005 < raw_peak < 0.72:
-        gain = min(3.5, 0.85 / raw_peak)
-        master *= gain
-
+    # Step 3 (Mastering Engineer): loudness-matched RMS target + soft tanh limiter
     master *= project.master_gain
-    # Soft tanh limiter to prevent harsh digital clipping
     peak_before = float(np.max(np.abs(master))) if len(master) else 0.0
-    if peak_before > 0.92:
-        master = np.tanh(master * 0.95).astype(np.float32)
+    master = master_normalize(master, target_rms=0.16, max_peak=0.88)
     peak_after = float(np.max(np.abs(master))) if len(master) else 0.0
     rms = float(np.sqrt(np.mean(master * master))) if len(master) else 0.0
 

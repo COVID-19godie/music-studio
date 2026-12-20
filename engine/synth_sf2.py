@@ -14,19 +14,23 @@ SOUNDFONTS_DIR = ROOT_DIR / "soundfonts"
 
 
 def find_soundfont() -> Path | None:
-    """Locate a usable .sf2 soundfont in soundfonts/ or system paths."""
+    """Locate the richest usable .sf2 soundfont (prefer MuseScore_General / largest file)."""
     candidates: list[Path] = []
     if SOUNDFONTS_DIR.exists():
-        candidates.extend(sorted(SOUNDFONTS_DIR.glob("*.sf2")))
-        candidates.extend(sorted(SOUNDFONTS_DIR.glob("*.SF2")))
+        candidates.extend(SOUNDFONTS_DIR.glob("*.sf2"))
+        candidates.extend(SOUNDFONTS_DIR.glob("*.SF2"))
     for extra in (
         Path("/opt/homebrew/share/soundfonts"),
         Path("/usr/local/share/soundfonts"),
         Path("/usr/share/sounds/sf2"),
     ):
         if extra.exists():
-            candidates.extend(sorted(extra.glob("*.sf2")))
-    return candidates[0] if candidates else None
+            candidates.extend(extra.glob("*.sf2"))
+    if not candidates:
+        return None
+    # Prefer MuseScore_General or largest soundfont for richest realism
+    candidates.sort(key=lambda p: (1 if "musescore" in p.name.lower() else 0, p.stat().st_size), reverse=True)
+    return candidates[0]
 
 
 def fluidsynth_available() -> bool:
@@ -59,8 +63,12 @@ def render_sf2_track(
         cmd = [
             fs_bin,
             "-ni",
+            "-R",
+            "0",      # Disable FluidSynth's built-in reverb to avoid double-reverb mud
+            "-C",
+            "0",      # Disable default chorus for crisp attack and transient clarity
             "-g",
-            "0.8",
+            "0.85",
             "-r",
             str(sr),
             "-F",

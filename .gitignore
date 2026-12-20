@@ -7,3 +7,9 @@ sessions/*/.history/
 sessions/*/.redo/
 soundfonts/*.sf2
 soundfonts/*.SF2
+tools/
+voicebanks/
+sessions/*/*.wav
+sessions/*/*.mp3
+sessions/*/stems/*.wav
+examples/gtsinger_dayu/*.wav
