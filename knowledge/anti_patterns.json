@@ -81,6 +81,14 @@
       "root_cause": "GM 107 (Koto/Guzheng) in MuseScore_General.sf2 peaks harshly at 2-5.5 kHz, made worse by accompaniment's +2 dB @ 4.5 kHz boost.",
       "fix": "Route guzheng/koto/pipa/shamisen through dedicated plucked_chinese DSP profile (LPF 3.4 kHz, -5.5 dB @ 2.4 kHz, no high boost) and soften volume to ~0.82.",
       "evidence": "chinese_v7_warm: 2-3.5kHz -55%, 3.5-5.5kHz -65%, 5.5-8kHz -82%, warm 500-1kHz body preserved"
+    },
+    {
+      "id": "anti-011-musescore-sf2-weak-folk-samples",
+      "category": "soundfont",
+      "symptom": "Even after EQ and pentatonic quantization, Chinese instruments still sound harsh, toy-like, or hissy across the whole song.",
+      "root_cause": "MuseScore_General.sf2's built-in folk samples GM 107 (Koto/Guzheng), GM 110 (Fiddle/Erhu), and GM 77 (Shakuhachi) are tiny low-quality fallback patches with metallic resonance / static hiss. EQ cannot fix a poor source sample.",
+      "fix": "Stop relying on EQ to rescue GM 107/110/77. For immediate clean preview use strong SF2 voices (GM 46 Harp, GM 24 Nylon Guitar, GM 0 Piano, GM 48 Strings, GM 73 Flute soft) with pentatonic_major; for authentic Chinese timbres, install a dedicated real Guzheng/Erhu/Dizi SF2 or SFZ sample library.",
+      "evidence": "Full 0:00-2:02 ear audit of chinese_v9_pentatonic"
     }
   ]
 }
