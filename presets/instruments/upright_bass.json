@@ -1,0 +1,14 @@
+{
+  "id": "upright_bass",
+  "name": "Upright_Bass",
+  "family": "rock",
+  "default_role": "bass",
+  "type": "midi",
+  "program": 32,
+  "default_technique": "root_pluck",
+  "default_mix": {
+    "volume": 0.76,
+    "pan": 0.0,
+    "reverb": 0.14
+  }
+}

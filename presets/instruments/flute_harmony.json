@@ -1,0 +1,14 @@
+{
+  "id": "flute_harmony",
+  "name": "Flute_Harmony",
+  "family": "traditional",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 73,
+  "default_technique": "sustain_pad",
+  "default_mix": {
+    "volume": 0.56,
+    "pan": -0.25,
+    "reverb": 0.34
+  }
+}

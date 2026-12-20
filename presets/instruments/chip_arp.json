@@ -1,0 +1,15 @@
+{
+  "id": "chip_arp",
+  "name": "Chip_Arp",
+  "family": "electronic",
+  "default_role": "arp",
+  "type": "chip",
+  "program": 80,
+  "default_technique": "driving_pulse",
+  "default_mix": {
+    "volume": 0.56,
+    "pan": 0.22,
+    "reverb": 0.12
+  },
+  "waveform": "square"
+}

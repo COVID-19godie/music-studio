@@ -1,0 +1,14 @@
+{
+  "id": "harp_arp",
+  "name": "Harp_Arp",
+  "family": "orchestral",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 46,
+  "default_technique": "pluck_flow",
+  "default_mix": {
+    "volume": 0.72,
+    "pan": 0.25,
+    "reverb": 0.38
+  }
+}

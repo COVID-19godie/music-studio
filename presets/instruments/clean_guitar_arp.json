@@ -1,0 +1,14 @@
+{
+  "id": "clean_guitar_arp",
+  "name": "Clean_Guitar_Arp",
+  "family": "rock",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 27,
+  "default_technique": "pluck_flow",
+  "default_mix": {
+    "volume": 0.74,
+    "pan": 0.28,
+    "reverb": 0.28
+  }
+}

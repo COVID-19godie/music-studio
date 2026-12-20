@@ -1,0 +1,14 @@
+{
+  "id": "synth_arp",
+  "name": "Synth_Arp",
+  "family": "electronic",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 80,
+  "default_technique": "driving_pulse",
+  "default_mix": {
+    "volume": 0.74,
+    "pan": 0.24,
+    "reverb": 0.3
+  }
+}

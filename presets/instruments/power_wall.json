@@ -1,0 +1,14 @@
+{
+  "id": "power_wall",
+  "name": "Power_Wall",
+  "family": "rock",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 30,
+  "default_technique": "power_chord",
+  "default_mix": {
+    "volume": 0.68,
+    "pan": -0.36,
+    "reverb": 0.12
+  }
+}

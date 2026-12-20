@@ -1,0 +1,14 @@
+{
+  "id": "rock_guitar_wall",
+  "name": "Rock_Guitar_Wall",
+  "family": "traditional",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 30,
+  "default_technique": "power_chord",
+  "default_mix": {
+    "volume": 0.68,
+    "pan": -0.32,
+    "reverb": 0.2
+  }
+}

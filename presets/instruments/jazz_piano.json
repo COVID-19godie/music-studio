@@ -1,0 +1,14 @@
+{
+  "id": "jazz_piano",
+  "name": "Jazz_Piano",
+  "family": "jazz",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 0,
+  "default_technique": "pluck_flow",
+  "default_mix": {
+    "volume": 0.72,
+    "pan": 0.24,
+    "reverb": 0.22
+  }
+}

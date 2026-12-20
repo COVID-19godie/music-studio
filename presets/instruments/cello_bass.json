@@ -1,0 +1,14 @@
+{
+  "id": "cello_bass",
+  "name": "Cello_Bass",
+  "family": "orchestral",
+  "default_role": "bass",
+  "type": "midi",
+  "program": 42,
+  "default_technique": "sustain_bass",
+  "default_mix": {
+    "volume": 0.84,
+    "pan": 0.28,
+    "reverb": 0.3
+  }
+}

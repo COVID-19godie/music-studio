@@ -1,0 +1,14 @@
+{
+  "id": "punk_rhythm_gtr",
+  "name": "Punk_Rhythm_Gtr",
+  "family": "rock",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 29,
+  "default_technique": "punk_strum",
+  "default_mix": {
+    "volume": 0.76,
+    "pan": 0.34,
+    "reverb": 0.12
+  }
+}

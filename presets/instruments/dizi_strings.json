@@ -1,0 +1,14 @@
+{
+  "id": "dizi_strings",
+  "name": "Dizi_Strings",
+  "family": "traditional",
+  "default_role": "harmony",
+  "type": "midi",
+  "program": 77,
+  "default_technique": "sustain_pad",
+  "default_mix": {
+    "volume": 0.58,
+    "pan": -0.22,
+    "reverb": 0.4
+  }
+}

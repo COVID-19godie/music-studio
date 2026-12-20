@@ -1,0 +1,14 @@
+{
+  "id": "epic_drums",
+  "name": "Epic_Drums",
+  "family": "orchestral",
+  "default_role": "drums",
+  "type": "drums",
+  "program": 0,
+  "default_technique": "trailer_epic",
+  "default_mix": {
+    "volume": 0.88,
+    "pan": 0.0,
+    "reverb": 0.42
+  }
+}

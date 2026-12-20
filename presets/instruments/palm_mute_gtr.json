@@ -1,0 +1,14 @@
+{
+  "id": "palm_mute_gtr",
+  "name": "Palm_Mute_Gtr",
+  "family": "rock",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 29,
+  "default_technique": "punk_strum",
+  "default_mix": {
+    "volume": 0.78,
+    "pan": 0.38,
+    "reverb": 0.12
+  }
+}

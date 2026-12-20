@@ -1,0 +1,14 @@
+{
+  "id": "cello_anchor",
+  "name": "Cello_Anchor",
+  "family": "orchestral",
+  "default_role": "bass",
+  "type": "midi",
+  "program": 42,
+  "default_technique": "sustain_bass",
+  "default_mix": {
+    "volume": 0.82,
+    "pan": 0.32,
+    "reverb": 0.22
+  }
+}

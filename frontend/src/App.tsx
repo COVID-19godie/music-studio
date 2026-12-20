@@ -21,12 +21,14 @@ import {
 import { api } from "./api";
 import { AudioEngine } from "./audio/AudioEngine";
 import { AIComposer, type ABState } from "./components/AIComposer";
+import { EnsemblePicker } from "./components/EnsemblePicker";
 import { ProjectView } from "./components/ProjectView";
 import { Timeline } from "./components/Timeline";
 import { VocalsView } from "./components/VocalsView";
 import { formatStyleName, getMessages } from "./i18n";
 import type {
   AiLogEntry,
+  EnsembleCatalog,
   Locale,
   MusicIR,
   SessionDetail,
@@ -89,6 +91,9 @@ export function App() {
   const [externalSlots, setExternalSlots] = useState<string[]>([]);
   const [activeVoicebank, setActiveVoicebank] = useState("dongfangzhizi_era_diffsinger_ce_26.10.13");
   const [activeFx, setActiveFx] = useState("studio_raw");
+  const [ensembleCatalog, setEnsembleCatalog] = useState<EnsembleCatalog | null>(null);
+  const [ensembleOpen, setEnsembleOpen] = useState(false);
+  const [ensembleBusy, setEnsembleBusy] = useState(false);
 
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
   const [highlightTrack, setHighlightTrack] = useState<string | null>(null);
@@ -208,10 +213,11 @@ export function App() {
 
   const loadVoicebanks = useCallback(async () => {
     try {
-      const data = await api.getVoicebanks();
+      const [data, ens] = await Promise.all([api.getVoicebanks(), api.getEnsembles()]);
       setVoicebanks(data.voicebanks || []);
       setFxPresets(data.fx_presets || []);
       setExternalSlots(data.external_slots || []);
+      setEnsembleCatalog(ens);
     } catch {
       // non-fatal
     }
@@ -839,6 +845,13 @@ export function App() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        onClick={() => setEnsembleOpen(true)}
+                        className="mr-1.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[var(--accent-hover)] cursor-pointer"
+                      >
+                        <Music2 className="h-3.5 w-3.5" />
+                        {zh ? "换乐队 · Ensemble" : "Ensembles"}
+                      </button>
                       <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)]">
                         <Wand2 className="h-3 w-3" />
                         {zh ? "氛围" : "Scene"}
@@ -968,6 +981,47 @@ export function App() {
           )}
         </div>
       </div>
+
+      <EnsemblePicker
+        open={ensembleOpen}
+        locale={locale}
+        catalog={ensembleCatalog}
+        currentStyle={detail?.project.style}
+        busy={ensembleBusy}
+        onClose={() => setEnsembleOpen(false)}
+        onApply={async (ensembleId, slotOverrides) => {
+          if (!sessionId) return;
+          setEnsembleBusy(true);
+          try {
+            await api.reorchestrate(sessionId, { ensemble_id: ensembleId, slot_overrides: slotOverrides });
+            setEnsembleOpen(false);
+            await loadSession(sessionId, false);
+            showToast(zh ? `已切换乐队：${ensembleId}` : `Applied ensemble: ${ensembleId}`);
+            if (autoPreview) {
+              await engineRef.current?.play(0);
+              setPlaying(true);
+            }
+          } catch (err) {
+            showToast(String(err));
+          } finally {
+            setEnsembleBusy(false);
+          }
+        }}
+        onRestoreOriginal={async () => {
+          if (!sessionId) return;
+          setEnsembleBusy(true);
+          try {
+            await api.restoreOriginal(sessionId);
+            setEnsembleOpen(false);
+            await loadSession(sessionId, false);
+            showToast(zh ? "已恢复原始钢琴 MIDI" : "Restored original MIDI");
+          } catch (err) {
+            showToast(String(err));
+          } finally {
+            setEnsembleBusy(false);
+          }
+        }}
+      />
 
       {toast && (
         <div

@@ -1,0 +1,38 @@
+{
+  "id": "jazz_trio",
+  "family": "jazz",
+  "name_zh": "爵士三重奏",
+  "name_en": "Jazz Trio",
+  "desc_zh": "电钢琴温暖和弦、原声立式贝斯、轻柔爵士踩镲律动。",
+  "desc_en": "Warm Rhodes chords, walking upright bass, and understated brushed ride feel.",
+  "featured": true,
+  "slots": {
+    "lead": {
+      "instrument": "rhodes_lead",
+      "technique": "legato",
+      "enter_at": 0.0
+    },
+    "arp": {
+      "instrument": "vibes_comp",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "muted_horn",
+      "technique": "sustain_pad",
+      "enter_at": 0.3
+    },
+    "bass": {
+      "instrument": "upright_bass",
+      "technique": "root_pluck",
+      "enter_at": 0.0,
+      "volume": 0.86,
+      "pan": 0.12
+    },
+    "drums": {
+      "instrument": "jazz_ride",
+      "technique": "jazz_swing",
+      "enter_at": 0.1
+    }
+  }
+}

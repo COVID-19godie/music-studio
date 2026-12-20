@@ -1,0 +1,14 @@
+{
+  "id": "vibes_comp",
+  "name": "Vibes_Comp",
+  "family": "jazz",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 11,
+  "default_technique": "pluck_flow",
+  "default_mix": {
+    "volume": 0.66,
+    "pan": 0.26,
+    "reverb": 0.3
+  }
+}

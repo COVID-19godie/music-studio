@@ -15,6 +15,12 @@ from engine.diagnostics import diagnose_project
 from engine.music_ir import extract_music_ir
 from engine.midi_io import export_midi, import_midi
 from engine.mixer import render_project
+from engine.orchestrator import (
+    ensure_original_backup,
+    load_ensemble_catalog,
+    load_instrument_catalog,
+    reorchestrate_project,
+)
 from engine.preview.stem_renderer import (
     compute_waveform_peaks,
     list_or_render_stems,
@@ -226,6 +232,100 @@ def health() -> dict[str, Any]:
 @app.get("/styles")
 def api_styles() -> dict[str, Any]:
     return {"styles": list_styles()}
+
+
+@app.get("/ensembles")
+def api_ensembles() -> dict[str, Any]:
+    """Return the full catalog of pluggable ensemble / band presets (6 families, 19+ templates)."""
+    return load_ensemble_catalog()
+
+
+@app.get("/instruments")
+def api_instruments() -> dict[str, Any]:
+    """Return all individual instrument unit definitions from presets/instruments/*.json."""
+    items = load_instrument_catalog()
+    return {"count": len(items), "instruments": list(items.values())}
+
+
+class ReorchestrateReq(BaseModel):
+    ensemble_id: str
+    slot_overrides: dict[str, dict[str, Any]] | None = None
+    render_stems: bool = True
+    actor: str = "studio_ui"
+
+
+@app.post("/sessions/{sid}/reorchestrate")
+async def api_reorchestrate(sid: str, req: ReorchestrateReq) -> dict[str, Any]:
+    """Re-orchestrate a session from its untouched original_project.json using an ensemble preset + optional slot overrides."""
+    proj = _get_proj(sid)
+    sdir = store.session_dir(sid)
+    source = ensure_original_backup(proj, sdir)
+
+    try:
+        new_proj = reorchestrate_project(source, req.ensemble_id, slot_overrides=req.slot_overrides)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    store.save(new_proj, push_history=True)
+    store.log_action(
+        sid,
+        req.actor,
+        "reorchestrate",
+        {"ensemble_id": req.ensemble_id, "slot_overrides": req.slot_overrides or {}},
+    )
+
+    stems_info: dict[str, Any] | None = None
+    if req.render_stems:
+        # Remove stale stem files so newly re-orchestrated stems are clean
+        stems_dir = sdir / "stems"
+        if stems_dir.exists():
+            for old in stems_dir.glob("*.wav"):
+                try:
+                    old.unlink()
+                except Exception:
+                    pass
+        for trk in new_proj.tracks:
+            render_single_dry_stem(new_proj, trk, sdir)
+        stems_info = list_or_render_stems(new_proj, sdir, auto_render_missing=False, bins=120)
+        await ui_hub.broadcast(
+            {
+                "type": "ui_command",
+                "action": "refresh",
+                "payload": {"session_id": sid, "ensemble_id": req.ensemble_id},
+                "actor": req.actor,
+            }
+        )
+
+    return {
+        "ok": True,
+        "session_id": sid,
+        "ensemble_id": req.ensemble_id,
+        "tracks": [{"id": t.id, "name": t.name, "type": t.type, "program": t.program, "notes": len(t.notes)} for t in new_proj.tracks],
+        "stems": stems_info,
+    }
+
+
+@app.post("/sessions/{sid}/restore-original")
+async def api_restore_original(sid: str) -> dict[str, Any]:
+    """Restore the untouched original MIDI tracks backed up before first re-orchestration."""
+    sdir = store.session_dir(sid)
+    orig_path = sdir / "original_project.json"
+    if not orig_path.exists():
+        raise HTTPException(status_code=404, detail="No original backup found for this session")
+    orig = Project.model_validate_json(orig_path.read_text(encoding="utf-8"))
+    store.save(orig, push_history=True)
+    stems_dir = sdir / "stems"
+    if stems_dir.exists():
+        for old in stems_dir.glob("*.wav"):
+            try:
+                old.unlink()
+            except Exception:
+                pass
+    for trk in orig.tracks:
+        render_single_dry_stem(orig, trk, sdir)
+    store.log_action(sid, "studio_ui", "restore-original", {})
+    await ui_hub.broadcast({"type": "ui_command", "action": "refresh", "payload": {"session_id": sid}, "actor": "studio_ui"})
+    return {"ok": True, "session_id": sid, "tracks": len(orig.tracks)}
 
 
 @app.get("/voicebanks")

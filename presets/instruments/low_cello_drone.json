@@ -1,0 +1,14 @@
+{
+  "id": "low_cello_drone",
+  "name": "Low_Cello_Drone",
+  "family": "traditional",
+  "default_role": "bass",
+  "type": "midi",
+  "program": 42,
+  "default_technique": "sustain_bass",
+  "default_mix": {
+    "volume": 0.74,
+    "pan": 0.0,
+    "reverb": 0.28
+  }
+}

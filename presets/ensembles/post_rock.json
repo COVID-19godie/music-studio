@@ -1,0 +1,36 @@
+{
+  "id": "post_rock",
+  "family": "rock",
+  "name_zh": "氛围后摇",
+  "name_en": "Post-Rock",
+  "desc_zh": "梦幻清音吉他延音层层推进，弦乐渐强，最后爆发情绪高潮。",
+  "desc_en": "Dreamy shimmering guitars and swelling strings culminating in a cathartic climax.",
+  "featured": false,
+  "slots": {
+    "lead": {
+      "instrument": "delay_guitar",
+      "technique": "legato",
+      "enter_at": 0.1
+    },
+    "arp": {
+      "instrument": "ambient_pluck",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "swell_strings",
+      "technique": "sustain_pad",
+      "enter_at": 0.2
+    },
+    "bass": {
+      "instrument": "warm_bass",
+      "technique": "sustain_bass",
+      "enter_at": 0.25
+    },
+    "drums": {
+      "instrument": "dynamic_drums",
+      "technique": "rock_groove",
+      "enter_at": 0.45
+    }
+  }
+}

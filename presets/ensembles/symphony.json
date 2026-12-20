@@ -1,0 +1,36 @@
+{
+  "id": "symphony",
+  "family": "orchestral",
+  "name_zh": "大编制交响乐队",
+  "name_en": "Symphony Orchestra",
+  "desc_zh": "竖琴与弱弦乐铺陈开场，小提琴接管旋律，高潮融入圆号与定音鼓。",
+  "desc_en": "Harp & soft strings open, violin carries melody, horns & timpani ignite the climax.",
+  "featured": true,
+  "slots": {
+    "lead": {
+      "instrument": "violin_lead",
+      "technique": "legato",
+      "enter_at": 0.15
+    },
+    "arp": {
+      "instrument": "harp_arp",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "strings_bed",
+      "technique": "sustain_pad",
+      "enter_at": 0.0
+    },
+    "bass": {
+      "instrument": "cello_bass",
+      "technique": "sustain_bass",
+      "enter_at": 0.2
+    },
+    "drums": {
+      "instrument": "timpani_perc",
+      "technique": "orchestral_build",
+      "enter_at": 0.45
+    }
+  }
+}

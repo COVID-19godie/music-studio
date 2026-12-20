@@ -1,0 +1,629 @@
+{
+  "version": 1,
+  "count": 89,
+  "instruments": [
+    {
+      "id": "acoustic_bass",
+      "file": "acoustic_bass.json",
+      "type": "midi",
+      "program": 32,
+      "default_role": "bass"
+    },
+    {
+      "id": "ambient_pluck",
+      "file": "ambient_pluck.json",
+      "type": "midi",
+      "program": 25,
+      "default_role": "arp"
+    },
+    {
+      "id": "analog_lead",
+      "file": "analog_lead.json",
+      "type": "midi",
+      "program": 81,
+      "default_role": "lead"
+    },
+    {
+      "id": "bigband_drums",
+      "file": "bigband_drums.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "brass_section",
+      "file": "brass_section.json",
+      "type": "midi",
+      "program": 61,
+      "default_role": "harmony"
+    },
+    {
+      "id": "cello_anchor",
+      "file": "cello_anchor.json",
+      "type": "midi",
+      "program": 42,
+      "default_role": "bass"
+    },
+    {
+      "id": "cello_bass",
+      "file": "cello_bass.json",
+      "type": "midi",
+      "program": 42,
+      "default_role": "bass"
+    },
+    {
+      "id": "cello_warm",
+      "file": "cello_warm.json",
+      "type": "midi",
+      "program": 42,
+      "default_role": "harmony"
+    },
+    {
+      "id": "celtic_fiddle",
+      "file": "celtic_fiddle.json",
+      "type": "midi",
+      "program": 110,
+      "default_role": "lead"
+    },
+    {
+      "id": "celtic_harp",
+      "file": "celtic_harp.json",
+      "type": "midi",
+      "program": 46,
+      "default_role": "arp"
+    },
+    {
+      "id": "chinese_drum",
+      "file": "chinese_drum.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "chip_arp",
+      "file": "chip_arp.json",
+      "type": "chip",
+      "program": 80,
+      "default_role": "arp"
+    },
+    {
+      "id": "chip_bass",
+      "file": "chip_bass.json",
+      "type": "chip",
+      "program": 38,
+      "default_role": "bass"
+    },
+    {
+      "id": "chip_lead",
+      "file": "chip_lead.json",
+      "type": "chip",
+      "program": 80,
+      "default_role": "lead"
+    },
+    {
+      "id": "chip_noise",
+      "file": "chip_noise.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "chip_pad",
+      "file": "chip_pad.json",
+      "type": "chip",
+      "program": 81,
+      "default_role": "harmony"
+    },
+    {
+      "id": "clean_guitar_arp",
+      "file": "clean_guitar_arp.json",
+      "type": "midi",
+      "program": 27,
+      "default_role": "arp"
+    },
+    {
+      "id": "contrabass_low",
+      "file": "contrabass_low.json",
+      "type": "midi",
+      "program": 43,
+      "default_role": "bass"
+    },
+    {
+      "id": "delay_guitar",
+      "file": "delay_guitar.json",
+      "type": "midi",
+      "program": 27,
+      "default_role": "lead"
+    },
+    {
+      "id": "dizi_strings",
+      "file": "dizi_strings.json",
+      "type": "midi",
+      "program": 77,
+      "default_role": "harmony"
+    },
+    {
+      "id": "double_kick",
+      "file": "double_kick.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "dynamic_drums",
+      "file": "dynamic_drums.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "edm_drums",
+      "file": "edm_drums.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "edm_sub_bass",
+      "file": "edm_sub_bass.json",
+      "type": "midi",
+      "program": 39,
+      "default_role": "bass"
+    },
+    {
+      "id": "epic_choir",
+      "file": "epic_choir.json",
+      "type": "midi",
+      "program": 52,
+      "default_role": "harmony"
+    },
+    {
+      "id": "epic_drums",
+      "file": "epic_drums.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "erhu_hero",
+      "file": "erhu_hero.json",
+      "type": "midi",
+      "program": 110,
+      "default_role": "lead"
+    },
+    {
+      "id": "erhu_lead",
+      "file": "erhu_lead.json",
+      "type": "midi",
+      "program": 110,
+      "default_role": "lead"
+    },
+    {
+      "id": "festival_lead",
+      "file": "festival_lead.json",
+      "type": "midi",
+      "program": 81,
+      "default_role": "lead"
+    },
+    {
+      "id": "first_violin",
+      "file": "first_violin.json",
+      "type": "midi",
+      "program": 40,
+      "default_role": "lead"
+    },
+    {
+      "id": "flute_harmony",
+      "file": "flute_harmony.json",
+      "type": "midi",
+      "program": 73,
+      "default_role": "harmony"
+    },
+    {
+      "id": "folk_perc",
+      "file": "folk_perc.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "french_horn_lead",
+      "file": "french_horn_lead.json",
+      "type": "midi",
+      "program": 60,
+      "default_role": "lead"
+    },
+    {
+      "id": "guzheng_arp",
+      "file": "guzheng_arp.json",
+      "type": "midi",
+      "program": 107,
+      "default_role": "arp"
+    },
+    {
+      "id": "guzheng_flow",
+      "file": "guzheng_flow.json",
+      "type": "midi",
+      "program": 107,
+      "default_role": "arp"
+    },
+    {
+      "id": "harp_arp",
+      "file": "harp_arp.json",
+      "type": "midi",
+      "program": 46,
+      "default_role": "arp"
+    },
+    {
+      "id": "heavy_wall",
+      "file": "heavy_wall.json",
+      "type": "midi",
+      "program": 30,
+      "default_role": "harmony"
+    },
+    {
+      "id": "jazz_piano",
+      "file": "jazz_piano.json",
+      "type": "midi",
+      "program": 0,
+      "default_role": "arp"
+    },
+    {
+      "id": "jazz_ride",
+      "file": "jazz_ride.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "koto_arp",
+      "file": "koto_arp.json",
+      "type": "midi",
+      "program": 107,
+      "default_role": "arp"
+    },
+    {
+      "id": "light_perc",
+      "file": "light_perc.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "lofi_beat",
+      "file": "lofi_beat.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "low_cello_drone",
+      "file": "low_cello_drone.json",
+      "type": "midi",
+      "program": 42,
+      "default_role": "bass"
+    },
+    {
+      "id": "metal_bass",
+      "file": "metal_bass.json",
+      "type": "midi",
+      "program": 34,
+      "default_role": "bass"
+    },
+    {
+      "id": "metal_solo_gtr",
+      "file": "metal_solo_gtr.json",
+      "type": "midi",
+      "program": 30,
+      "default_role": "lead"
+    },
+    {
+      "id": "music_box_keys",
+      "file": "music_box_keys.json",
+      "type": "midi",
+      "program": 10,
+      "default_role": "arp"
+    },
+    {
+      "id": "muted_horn",
+      "file": "muted_horn.json",
+      "type": "midi",
+      "program": 59,
+      "default_role": "harmony"
+    },
+    {
+      "id": "neon_pad",
+      "file": "neon_pad.json",
+      "type": "midi",
+      "program": 89,
+      "default_role": "harmony"
+    },
+    {
+      "id": "nylon_melody",
+      "file": "nylon_melody.json",
+      "type": "midi",
+      "program": 24,
+      "default_role": "lead"
+    },
+    {
+      "id": "overdrive_lead",
+      "file": "overdrive_lead.json",
+      "type": "midi",
+      "program": 29,
+      "default_role": "lead"
+    },
+    {
+      "id": "palm_mute_gtr",
+      "file": "palm_mute_gtr.json",
+      "type": "midi",
+      "program": 29,
+      "default_role": "arp"
+    },
+    {
+      "id": "pick_bass",
+      "file": "pick_bass.json",
+      "type": "midi",
+      "program": 34,
+      "default_role": "bass"
+    },
+    {
+      "id": "pipa_bass",
+      "file": "pipa_bass.json",
+      "type": "midi",
+      "program": 106,
+      "default_role": "bass"
+    },
+    {
+      "id": "pluck_synth",
+      "file": "pluck_synth.json",
+      "type": "midi",
+      "program": 80,
+      "default_role": "arp"
+    },
+    {
+      "id": "power_chords",
+      "file": "power_chords.json",
+      "type": "midi",
+      "program": 30,
+      "default_role": "harmony"
+    },
+    {
+      "id": "power_wall",
+      "file": "power_wall.json",
+      "type": "midi",
+      "program": 30,
+      "default_role": "harmony"
+    },
+    {
+      "id": "punk_drums",
+      "file": "punk_drums.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "punk_lead_gtr",
+      "file": "punk_lead_gtr.json",
+      "type": "midi",
+      "program": 30,
+      "default_role": "lead"
+    },
+    {
+      "id": "punk_pick_bass",
+      "file": "punk_pick_bass.json",
+      "type": "midi",
+      "program": 34,
+      "default_role": "bass"
+    },
+    {
+      "id": "punk_rhythm_gtr",
+      "file": "punk_rhythm_gtr.json",
+      "type": "midi",
+      "program": 29,
+      "default_role": "arp"
+    },
+    {
+      "id": "retro_drums",
+      "file": "retro_drums.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "rhodes_lead",
+      "file": "rhodes_lead.json",
+      "type": "midi",
+      "program": 4,
+      "default_role": "lead"
+    },
+    {
+      "id": "rock_bass",
+      "file": "rock_bass.json",
+      "type": "midi",
+      "program": 33,
+      "default_role": "bass"
+    },
+    {
+      "id": "rock_drums",
+      "file": "rock_drums.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "rock_guitar_wall",
+      "file": "rock_guitar_wall.json",
+      "type": "midi",
+      "program": 30,
+      "default_role": "harmony"
+    },
+    {
+      "id": "rock_kit",
+      "file": "rock_kit.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "shakuhachi_lead",
+      "file": "shakuhachi_lead.json",
+      "type": "midi",
+      "program": 77,
+      "default_role": "lead"
+    },
+    {
+      "id": "shamisen_riff",
+      "file": "shamisen_riff.json",
+      "type": "midi",
+      "program": 106,
+      "default_role": "harmony"
+    },
+    {
+      "id": "soft_bass",
+      "file": "soft_bass.json",
+      "type": "midi",
+      "program": 33,
+      "default_role": "bass"
+    },
+    {
+      "id": "staccato_strings",
+      "file": "staccato_strings.json",
+      "type": "midi",
+      "program": 45,
+      "default_role": "arp"
+    },
+    {
+      "id": "steel_arp",
+      "file": "steel_arp.json",
+      "type": "midi",
+      "program": 25,
+      "default_role": "arp"
+    },
+    {
+      "id": "string_pad",
+      "file": "string_pad.json",
+      "type": "midi",
+      "program": 49,
+      "default_role": "harmony"
+    },
+    {
+      "id": "strings_bed",
+      "file": "strings_bed.json",
+      "type": "midi",
+      "program": 48,
+      "default_role": "harmony"
+    },
+    {
+      "id": "swell_strings",
+      "file": "swell_strings.json",
+      "type": "midi",
+      "program": 48,
+      "default_role": "harmony"
+    },
+    {
+      "id": "symphony_strings",
+      "file": "symphony_strings.json",
+      "type": "midi",
+      "program": 48,
+      "default_role": "harmony"
+    },
+    {
+      "id": "synth_arp",
+      "file": "synth_arp.json",
+      "type": "midi",
+      "program": 80,
+      "default_role": "arp"
+    },
+    {
+      "id": "synth_bass",
+      "file": "synth_bass.json",
+      "type": "midi",
+      "program": 38,
+      "default_role": "bass"
+    },
+    {
+      "id": "taiko_drums",
+      "file": "taiko_drums.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "tape_pad",
+      "file": "tape_pad.json",
+      "type": "midi",
+      "program": 89,
+      "default_role": "harmony"
+    },
+    {
+      "id": "tenor_sax",
+      "file": "tenor_sax.json",
+      "type": "midi",
+      "program": 66,
+      "default_role": "lead"
+    },
+    {
+      "id": "timpani_perc",
+      "file": "timpani_perc.json",
+      "type": "drums",
+      "program": 0,
+      "default_role": "drums"
+    },
+    {
+      "id": "upright_bass",
+      "file": "upright_bass.json",
+      "type": "midi",
+      "program": 32,
+      "default_role": "bass"
+    },
+    {
+      "id": "vibes_comp",
+      "file": "vibes_comp.json",
+      "type": "midi",
+      "program": 11,
+      "default_role": "arp"
+    },
+    {
+      "id": "viola_arp",
+      "file": "viola_arp.json",
+      "type": "midi",
+      "program": 41,
+      "default_role": "arp"
+    },
+    {
+      "id": "violin_lead",
+      "file": "violin_lead.json",
+      "type": "midi",
+      "program": 40,
+      "default_role": "lead"
+    },
+    {
+      "id": "walking_bass",
+      "file": "walking_bass.json",
+      "type": "midi",
+      "program": 32,
+      "default_role": "bass"
+    },
+    {
+      "id": "warm_bass",
+      "file": "warm_bass.json",
+      "type": "midi",
+      "program": 33,
+      "default_role": "bass"
+    },
+    {
+      "id": "warm_ep",
+      "file": "warm_ep.json",
+      "type": "midi",
+      "program": 4,
+      "default_role": "lead"
+    },
+    {
+      "id": "wide_pad",
+      "file": "wide_pad.json",
+      "type": "midi",
+      "program": 90,
+      "default_role": "harmony"
+    }
+  ]
+}

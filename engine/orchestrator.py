@@ -1,0 +1,521 @@
+"""Ensemble / Band Re-Orchestration & Cross-Style Fusion Engine.
+
+Core design: decouple
+  Role Layer (what to play: lead / arp / harmony / bass / drums)
+  x Instrument (who plays it: GM program / chip waveform)
+  x Technique (how to play it: legato / pluck_flow / power_chord / punk_strum / sustain_pad / variable-meter drums)
+
+Strictly respects project.time_sig_map (e.g. Interstellar's 6/8 -> 3/8 -> 6/8 changes).
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from engine.project import NoteEvent, Project, Track
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+ENSEMBLES_DIR = ROOT_DIR / "presets" / "ensembles"
+INSTRUMENTS_DIR = ROOT_DIR / "presets" / "instruments"
+
+
+def load_instrument_catalog() -> dict[str, dict[str, Any]]:
+    """Load all individual instrument unit definitions from presets/instruments/*.json."""
+    items: dict[str, dict[str, Any]] = {}
+    if not INSTRUMENTS_DIR.exists():
+        return items
+    for p in sorted(INSTRUMENTS_DIR.glob("*.json")):
+        if p.name == "INDEX.json":
+            continue
+        try:
+            obj = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(obj, dict) and obj.get("id"):
+                items[str(obj["id"])] = obj
+        except Exception:
+            continue
+    return items
+
+
+def _resolve_slot_spec(raw: dict[str, Any], instruments: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Merge an instrument unit JSON with ensemble-level overrides (technique, enter_at, mix)."""
+    inst_id = raw.get("instrument")
+    if inst_id and str(inst_id) in instruments:
+        inst = instruments[str(inst_id)]
+        mix = inst.get("default_mix", {})
+        resolved: dict[str, Any] = {
+            "instrument": str(inst_id),
+            "name": raw.get("name", inst.get("name", str(inst_id))),
+            "type": raw.get("type", inst.get("type", "midi")),
+            "program": int(raw.get("program", inst.get("program", 0))),
+            "technique": raw.get("technique", inst.get("default_technique", "legato")),
+            "volume": float(raw.get("volume", mix.get("volume", 0.8))),
+            "pan": float(raw.get("pan", mix.get("pan", 0.0))),
+            "reverb": float(raw.get("reverb", mix.get("reverb", 0.25))),
+            "enter_at": float(raw.get("enter_at", 0.0)),
+            "octave_shift": int(raw.get("octave_shift", 0)),
+        }
+        if raw.get("waveform") or inst.get("waveform"):
+            resolved["waveform"] = raw.get("waveform") or inst.get("waveform")
+        return resolved
+    return dict(raw)
+
+
+def load_ensemble_catalog() -> dict[str, Any]:
+    """Load families from INDEX.json and every ensemble unit from presets/ensembles/*.json."""
+    instruments = load_instrument_catalog()
+    index_path = ENSEMBLES_DIR / "INDEX.json"
+    families: list[dict[str, Any]] = []
+    ordered_ids: list[str] = []
+    if index_path.exists():
+        idx_data = json.loads(index_path.read_text(encoding="utf-8"))
+        families = list(idx_data.get("families", []))
+        ordered_ids = [str(x["id"]) for x in idx_data.get("ensembles", []) if isinstance(x, dict) and x.get("id")]
+
+    raw_by_id: dict[str, dict[str, Any]] = {}
+    for p in sorted(ENSEMBLES_DIR.glob("*.json")):
+        if p.name in ("INDEX.json", "catalog.json"):
+            continue
+        try:
+            item = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(item, dict) and item.get("id"):
+                # Resolve each slot's instrument unit reference
+                resolved_slots = {
+                    role: _resolve_slot_spec(spec, instruments)
+                    for role, spec in item.get("slots", {}).items()
+                }
+                item["slots"] = resolved_slots
+                raw_by_id[str(item["id"])] = item
+        except Exception:
+            continue
+
+    ensembles: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for eid in ordered_ids:
+        if eid in raw_by_id:
+            ensembles.append(raw_by_id[eid])
+            seen.add(eid)
+    for eid in sorted(raw_by_id):
+        if eid not in seen:
+            ensembles.append(raw_by_id[eid])
+    return {"families": families, "ensembles": ensembles}
+
+
+def get_ensemble(ensemble_id: str) -> dict[str, Any] | None:
+    for e in load_ensemble_catalog()["ensembles"]:
+        if e["id"] == ensemble_id:
+            return e
+    return None
+
+
+@dataclass
+class BarSpan:
+    bar: int
+    start_beat: float
+    end_beat: float
+    num: int
+    den: int
+
+    @property
+    def beats(self) -> float:
+        return self.end_beat - self.start_beat
+
+
+def build_bar_grid(project: Project) -> list[BarSpan]:
+    """Build exact variable-meter bar spans from project.time_sig_map + ppq."""
+    ppq = max(1, int(project.ppq))
+    total_beats = max(4.0, project.total_beats())
+    ts_map = sorted(project.time_sig_map or [], key=lambda t: t.tick)
+    if not ts_map:
+        beats_per_bar = project.time_sig_num * (4.0 / max(1, project.time_sig_den))
+        spans: list[BarSpan] = []
+        b = 0.0
+        idx = 1
+        while b < total_beats - 1e-4:
+            spans.append(BarSpan(idx, b, b + beats_per_bar, project.time_sig_num, project.time_sig_den))
+            b += beats_per_bar
+            idx += 1
+        return spans
+
+    spans = []
+    beat = 0.0
+    bar_idx = 1
+    seg_idx = 0
+    while beat < total_beats - 1e-4:
+        cur_tick = beat * ppq
+        while seg_idx + 1 < len(ts_map) and ts_map[seg_idx + 1].tick <= cur_tick + 1e-2:
+            seg_idx += 1
+        ts = ts_map[seg_idx]
+        beats_per_bar = max(0.5, float(ts.numerator) * (4.0 / max(1, float(ts.denominator))))
+        spans.append(BarSpan(bar_idx, beat, beat + beats_per_bar, int(ts.numerator), int(ts.denominator)))
+        beat += beats_per_bar
+        bar_idx += 1
+    return spans
+
+
+def extract_role_layers(project: Project, bars: list[BarSpan]) -> dict[str, list[NoteEvent]]:
+    """Decompose raw multi-track MIDI (e.g. 2-track piano) into semantic Role Layers."""
+    all_notes: list[NoteEvent] = []
+    for trk in project.tracks:
+        if trk.type == "drums":
+            continue
+        all_notes.extend(trk.notes)
+    all_notes.sort(key=lambda n: (n.start_beat, -n.pitch))
+
+    if not all_notes:
+        return {"lead": [], "arp": [], "harmony": [], "bass": []}
+
+    lead: list[NoteEvent] = []
+    arp: list[NoteEvent] = []
+    harmony: list[NoteEvent] = []
+    bass: list[NoteEvent] = []
+
+    prev_lead_pitch: int | None = None
+    for bar in bars:
+        bn = [n for n in all_notes if bar.start_beat - 1e-3 <= n.start_beat < bar.end_beat - 1e-3]
+        if not bn:
+            continue
+
+        # Bass: lowest note near bar start (and midpoint for longer bars)
+        low_notes = [n for n in bn if n.pitch < 60] or bn
+        first_low = min(low_notes, key=lambda n: (n.pitch, n.start_beat))
+        bass.append(
+            NoteEvent(
+                pitch=max(28, min(52, first_low.pitch)),
+                start_beat=bar.start_beat,
+                duration_beat=bar.beats,
+                velocity=min(110, max(62, first_low.velocity)),
+            )
+        )
+
+        # Harmony: unique pitch classes from bar voiced smoothly around octave 3-4
+        pcs: list[int] = []
+        for n in bn:
+            pc = n.pitch % 12
+            if pc not in pcs:
+                pcs.append(pc)
+            if len(pcs) >= 4:
+                break
+        if pcs:
+            root_pc = first_low.pitch % 12
+            chord_pcs = [root_pc] + [p for p in pcs if p != root_pc][:2]
+            for pc in chord_pcs:
+                voicing = 48 + pc  # C3..B3
+                if voicing < 50:
+                    voicing += 12
+                harmony.append(
+                    NoteEvent(
+                        pitch=voicing,
+                        start_beat=bar.start_beat,
+                        duration_beat=bar.beats,
+                        velocity=66,
+                    )
+                )
+
+        # Arp: upper/mid rhythmic flow notes
+        for n in bn:
+            if n.pitch >= 50:
+                arp.append(
+                    NoteEvent(
+                        pitch=n.pitch,
+                        start_beat=n.start_beat,
+                        duration_beat=n.duration_beat,
+                        velocity=n.velocity,
+                    )
+                )
+
+        # Lead: pick a musically continuous melody note per half-bar window
+        step = max(1.0, bar.beats / 2.0)
+        t = bar.start_beat
+        while t < bar.end_beat - 1e-3:
+            win = [n for n in bn if t - 1e-3 <= n.start_beat < t + step - 1e-3 and n.pitch >= 57]
+            if win:
+                def score(cand: NoteEvent) -> float:
+                    cont = -abs(cand.pitch - prev_lead_pitch) * 0.45 if prev_lead_pitch is not None else 0.0
+                    return cand.pitch * 0.8 + cand.duration_beat * 6.0 + cand.velocity * 0.06 + cont
+
+                chosen = max(win, key=score)
+                prev_lead_pitch = chosen.pitch
+                lead.append(
+                    NoteEvent(
+                        pitch=chosen.pitch,
+                        start_beat=t,
+                        duration_beat=min(step, bar.end_beat - t),
+                        velocity=min(118, max(72, chosen.velocity + 6)),
+                    )
+                )
+            t += step
+
+    return {"lead": lead, "arp": arp, "harmony": harmony, "bass": bass}
+
+
+def _energy_curve(bar_idx: int, total_bars: int) -> float:
+    """Natural arc: quiet intro -> rising middle -> soaring climax -> gentle resolve."""
+    if total_bars <= 2:
+        return 0.85
+    x = bar_idx / float(max(1, total_bars - 1))
+    if x < 0.2:
+        return 0.52 + (x / 0.2) * 0.20
+    if x < 0.72:
+        return 0.72 + ((x - 0.2) / 0.52) * 0.28
+    if x < 0.9:
+        return 1.0
+    return 0.76
+
+
+def _apply_melodic_technique(
+    notes: list[NoteEvent],
+    technique: str,
+    bars: list[BarSpan],
+    octave_shift: int,
+    enter_at: float,
+) -> list[NoteEvent]:
+    if not notes:
+        return []
+    total_bars = len(bars)
+    start_bar = int(total_bars * max(0.0, min(0.8, enter_at)))
+    min_beat = bars[start_bar].start_beat if start_bar < total_bars else 0.0
+    total_beats = bars[-1].end_beat if bars else 1.0
+    shift = octave_shift * 12
+
+    out: list[NoteEvent] = []
+    filtered = [n for n in notes if n.start_beat >= min_beat - 1e-3]
+
+    if technique in ("legato", "heroic_legato"):
+        for i, n in enumerate(filtered):
+            next_start = filtered[i + 1].start_beat if i + 1 < len(filtered) else n.start_beat + n.duration_beat
+            dur = max(n.duration_beat, min(next_start - n.start_beat, 4.0))
+            if dur <= 0.05:
+                dur = 0.25
+            pos = n.start_beat / max(1.0, total_beats)
+            bar_i = min(total_bars - 1, int(pos * total_bars))
+            vel = int(min(122, max(56, n.velocity * _energy_curve(bar_i, total_bars) + (10 if technique == "heroic_legato" else 0))))
+            out.append(NoteEvent(pitch=max(24, min(108, n.pitch + shift)), start_beat=n.start_beat, duration_beat=round(dur, 4), velocity=vel))
+        return out
+
+    if technique in ("pluck_flow", "pizz_or_short", "driving_pulse"):
+        for n in filtered:
+            bar_i = min(total_bars - 1, int((n.start_beat / max(1.0, total_beats)) * total_bars))
+            dur_cap = 0.42 if technique == "pizz_or_short" else (0.55 if technique == "driving_pulse" else 0.85)
+            vel = int(min(118, max(48, n.velocity * _energy_curve(bar_i, total_bars))))
+            out.append(NoteEvent(pitch=max(24, min(108, n.pitch + shift)), start_beat=n.start_beat, duration_beat=round(min(n.duration_beat, dur_cap), 4), velocity=vel))
+        return out
+
+    if technique == "sustain_pad":
+        for n in filtered:
+            bar_i = min(total_bars - 1, int((n.start_beat / max(1.0, total_beats)) * total_bars))
+            vel = int(min(104, max(42, 74 * _energy_curve(bar_i, total_bars))))
+            out.append(NoteEvent(pitch=max(36, min(96, n.pitch + shift)), start_beat=n.start_beat, duration_beat=round(max(0.5, n.duration_beat * 0.98), 4), velocity=vel))
+        return out
+
+    if technique == "sustain_bass":
+        for n in filtered:
+            bar_i = min(total_bars - 1, int((n.start_beat / max(1.0, total_beats)) * total_bars))
+            vel = int(min(114, max(54, 88 * _energy_curve(bar_i, total_bars))))
+            out.append(NoteEvent(pitch=max(24, min(55, n.pitch + shift)), start_beat=n.start_beat, duration_beat=round(n.duration_beat, 4), velocity=vel))
+        return out
+
+    if technique in ("root_pluck", "root_eighth"):
+        step = 0.5 if technique == "root_eighth" else 1.0
+        for n in filtered:
+            bar_i = min(total_bars - 1, int((n.start_beat / max(1.0, total_beats)) * total_bars))
+            energy = _energy_curve(bar_i, total_bars)
+            t = n.start_beat
+            end_t = n.start_beat + n.duration_beat
+            first = True
+            while t < end_t - 0.05:
+                vel = int(min(116, max(54, (96 if first else 76) * energy)))
+                out.append(NoteEvent(pitch=max(24, min(55, n.pitch + shift)), start_beat=round(t, 4), duration_beat=round(step * 0.85, 4), velocity=vel))
+                t += step
+                first = False
+        return out
+
+    if technique in ("power_chord", "punk_strum"):
+        step = 0.5 if technique == "punk_strum" else 1.5
+        for n in filtered:
+            bar_i = min(total_bars - 1, int((n.start_beat / max(1.0, total_beats)) * total_bars))
+            energy = _energy_curve(bar_i, total_bars)
+            root = max(36, min(55, (n.pitch % 12) + 40)) + shift
+            root = max(33, min(60, root))
+            t = n.start_beat
+            end_t = n.start_beat + n.duration_beat
+            while t < end_t - 0.05:
+                dur = min(step * (0.78 if technique == "punk_strum" else 0.94), end_t - t)
+                vel = int(min(118, max(56, (94 if technique == "punk_strum" else 84) * energy)))
+                for iv in (0, 7, 12):
+                    out.append(NoteEvent(pitch=max(28, min(88, root + iv)), start_beat=round(t, 4), duration_beat=round(dur, 4), velocity=vel))
+                t += step
+        return out
+
+    # Fallback: preserve original notes shifted
+    return [NoteEvent(pitch=max(24, min(108, n.pitch + shift)), start_beat=n.start_beat, duration_beat=n.duration_beat, velocity=n.velocity) for n in filtered]
+
+
+def _generate_drums(bars: list[BarSpan], technique: str, enter_at: float) -> list[NoteEvent]:
+    """Generate variable-meter GM channel 9 drum notes respecting every bar's num/den."""
+    out: list[NoteEvent] = []
+    total_bars = len(bars)
+    start_bar = int(total_bars * max(0.0, min(0.85, enter_at)))
+
+    for idx, bar in enumerate(bars):
+        if idx < start_bar:
+            continue
+        e = _energy_curve(idx, total_bars)
+        b0 = bar.start_beat
+        b_len = bar.beats
+        is_compound = bar.den == 8 and bar.num % 3 == 0
+
+        if technique == "orchestral_build":
+            # Low tom/timpani roll pulse on bar downbeat (plus mid-bar in 6/8)
+            out.append(NoteEvent(pitch=41, start_beat=b0, duration_beat=0.5, velocity=int(88 * e)))
+            if is_compound and bar.num >= 6:
+                out.append(NoteEvent(pitch=45, start_beat=b0 + b_len * 0.5, duration_beat=0.4, velocity=int(72 * e)))
+            if idx % 4 == 0 and e >= 0.85:
+                out.append(NoteEvent(pitch=49, start_beat=b0, duration_beat=0.6, velocity=int(84 * e)))
+
+        elif technique in ("trailer_epic", "taiko_epic"):
+            out.append(NoteEvent(pitch=36, start_beat=b0, duration_beat=0.4, velocity=int(108 * e)))
+            out.append(NoteEvent(pitch=41, start_beat=b0, duration_beat=0.4, velocity=int(98 * e)))
+            if b_len >= 2.0:
+                out.append(NoteEvent(pitch=43, start_beat=b0 + b_len * 0.5, duration_beat=0.35, velocity=int(90 * e)))
+            if idx % 2 == 0 and e >= 0.8:
+                out.append(NoteEvent(pitch=49, start_beat=b0, duration_beat=0.5, velocity=int(96 * e)))
+
+        elif technique == "folk_pulse":
+            out.append(NoteEvent(pitch=41, start_beat=b0, duration_beat=0.35, velocity=int(82 * e)))
+            if b_len >= 2.0:
+                out.append(NoteEvent(pitch=45, start_beat=b0 + b_len * 0.5, duration_beat=0.25, velocity=int(64 * e)))
+                out.append(NoteEvent(pitch=56, start_beat=b0 + b_len * 0.75, duration_beat=0.2, velocity=int(58 * e)))
+
+        elif technique == "rock_groove":
+            step = 0.5 if is_compound else 0.5
+            t = 0.0
+            i = 0
+            while t < b_len - 0.05:
+                out.append(NoteEvent(pitch=42, start_beat=round(b0 + t, 4), duration_beat=0.2, velocity=int((76 if i % 3 == 0 else 58) * e)))
+                if i == 0:
+                    out.append(NoteEvent(pitch=36, start_beat=round(b0 + t, 4), duration_beat=0.25, velocity=int(108 * e)))
+                    if idx % 4 == 0 and e >= 0.78:
+                        out.append(NoteEvent(pitch=49, start_beat=round(b0 + t, 4), duration_beat=0.4, velocity=int(92 * e)))
+                elif is_compound and bar.num >= 6 and i == 3:
+                    out.append(NoteEvent(pitch=38, start_beat=round(b0 + t, 4), duration_beat=0.25, velocity=int(98 * e)))
+                elif not is_compound and i in (2, 6):
+                    out.append(NoteEvent(pitch=38, start_beat=round(b0 + t, 4), duration_beat=0.25, velocity=int(98 * e)))
+                elif not is_compound and i == 4:
+                    out.append(NoteEvent(pitch=36, start_beat=round(b0 + t, 4), duration_beat=0.25, velocity=int(96 * e)))
+                t += step
+                i += 1
+
+        elif technique == "punk_fast":
+            step = 0.25
+            t = 0.0
+            i = 0
+            while t < b_len - 0.05:
+                if i % 2 == 0:
+                    out.append(NoteEvent(pitch=46 if e > 0.8 else 42, start_beat=round(b0 + t, 4), duration_beat=0.18, velocity=int(88 * e)))
+                if i % 4 == 0:
+                    out.append(NoteEvent(pitch=36, start_beat=round(b0 + t, 4), duration_beat=0.2, velocity=int(114 * e)))
+                elif i % 4 == 2:
+                    out.append(NoteEvent(pitch=38, start_beat=round(b0 + t, 4), duration_beat=0.2, velocity=int(108 * e)))
+                t += step
+                i += 1
+
+        elif technique == "jazz_swing":
+            step = 0.5
+            t = 0.0
+            i = 0
+            while t < b_len - 0.05:
+                out.append(NoteEvent(pitch=51, start_beat=round(b0 + t, 4), duration_beat=0.25, velocity=int((76 if i % 3 == 0 else 54) * e)))
+                if i == 0:
+                    out.append(NoteEvent(pitch=36, start_beat=round(b0 + t, 4), duration_beat=0.2, velocity=int(64 * e)))
+                if is_compound and bar.num >= 6 and i == 3:
+                    out.append(NoteEvent(pitch=44, start_beat=round(b0 + t, 4), duration_beat=0.15, velocity=int(62 * e)))
+                t += step
+                i += 1
+
+        else:  # lofi_groove
+            out.append(NoteEvent(pitch=36, start_beat=b0, duration_beat=0.25, velocity=int(88 * e)))
+            out.append(NoteEvent(pitch=42, start_beat=b0, duration_beat=0.2, velocity=int(56 * e)))
+            if b_len >= 1.5:
+                out.append(NoteEvent(pitch=38, start_beat=b0 + b_len * 0.5, duration_beat=0.2, velocity=int(72 * e)))
+                out.append(NoteEvent(pitch=42, start_beat=b0 + b_len * 0.5, duration_beat=0.2, velocity=int(52 * e)))
+            if b_len >= 2.5:
+                out.append(NoteEvent(pitch=42, start_beat=b0 + b_len * 0.75, duration_beat=0.18, velocity=int(48 * e)))
+
+    return out
+
+
+def ensure_original_backup(project: Project, session_dir: Path) -> Project:
+    """Persist untouched original MIDI snapshot once so re-orchestration is always reversible."""
+    orig_path = session_dir / "original_project.json"
+    if orig_path.exists():
+        return Project.model_validate_json(orig_path.read_text(encoding="utf-8"))
+    orig_path.write_text(project.model_dump_json(indent=2), encoding="utf-8")
+    return project.model_copy(deep=True)
+
+
+def reorchestrate_project(
+    source_project: Project,
+    ensemble_id: str,
+    slot_overrides: dict[str, dict[str, Any]] | None = None,
+) -> Project:
+    """Apply an ensemble preset (+ optional custom cross-ensemble slot overrides) to source_project."""
+    ens = get_ensemble(ensemble_id)
+    if ens is None:
+        raise ValueError(f"Unknown ensemble '{ensemble_id}'")
+
+    bars = build_bar_grid(source_project)
+    roles = extract_role_layers(source_project, bars)
+
+    new_proj = source_project.model_copy(deep=True)
+    new_proj.tracks = []
+    new_proj.style = ensemble_id
+
+    slots: dict[str, dict[str, Any]] = {k: dict(v) for k, v in ens.get("slots", {}).items()}
+    if slot_overrides:
+        for role_key, ov in slot_overrides.items():
+            if not ov:
+                continue
+            if ov.get("from_ensemble"):
+                other = get_ensemble(str(ov["from_ensemble"]))
+                if other and role_key in other.get("slots", {}):
+                    slots[role_key] = dict(other["slots"][role_key])
+            else:
+                base = dict(slots.get(role_key, {}))
+                base.update(ov)
+                slots[role_key] = base
+
+    for role_key in ("lead", "arp", "harmony", "bass", "drums"):
+        spec = slots.get(role_key)
+        if not spec:
+            continue
+        is_drums = role_key == "drums" or spec.get("type") == "drums"
+        trk_type = "drums" if is_drums else str(spec.get("type", "midi"))
+        channel = new_proj.next_midi_channel(is_drums=is_drums)
+        trk = Track(
+            name=str(spec.get("name", role_key.title())),
+            type=trk_type,  # type: ignore[arg-type]
+            channel=channel,
+            program=int(spec.get("program", 0)),
+        )
+        trk.mixer.volume = float(spec.get("volume", 0.82))
+        trk.mixer.pan = float(spec.get("pan", 0.0))
+        trk.mixer.reverb = float(spec.get("reverb", 0.25))
+        if trk_type == "chip" and spec.get("waveform"):
+            trk.chip.waveform = str(spec["waveform"])  # type: ignore[assignment]
+
+        tech = str(spec.get("technique", "legato"))
+        enter_at = float(spec.get("enter_at", 0.0))
+        oct_shift = int(spec.get("octave_shift", 0))
+
+        if is_drums:
+            trk.notes = _generate_drums(bars, tech, enter_at)
+        else:
+            src_notes = roles.get("harmony" if role_key == "harmony" else role_key, [])
+            trk.notes = _apply_melodic_technique(src_notes, tech, bars, oct_shift, enter_at)
+
+        new_proj.tracks.append(trk)
+
+    new_proj.ensure_maps()
+    return new_proj

@@ -1,0 +1,36 @@
+{
+  "id": "celtic_folk",
+  "family": "traditional",
+  "name_zh": "凯尔特民谣",
+  "name_en": "Celtic Folk",
+  "desc_zh": "竖琴与小提琴灵动起舞，长笛点缀，轻盈手鼓律动。",
+  "desc_en": "Dancing fiddle and flute over Celtic harp with buoyant frame drum groove.",
+  "featured": false,
+  "slots": {
+    "lead": {
+      "instrument": "celtic_fiddle",
+      "technique": "legato",
+      "enter_at": 0.0
+    },
+    "arp": {
+      "instrument": "celtic_harp",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "flute_harmony",
+      "technique": "sustain_pad",
+      "enter_at": 0.25
+    },
+    "bass": {
+      "instrument": "acoustic_bass",
+      "technique": "root_pluck",
+      "enter_at": 0.1
+    },
+    "drums": {
+      "instrument": "folk_perc",
+      "technique": "folk_pulse",
+      "enter_at": 0.2
+    }
+  }
+}

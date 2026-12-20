@@ -1,5 +1,6 @@
 import type {
   AiEditResponse,
+  EnsembleCatalog,
   MusicIR,
   SessionDetail,
   SessionLogItem,
@@ -64,4 +65,16 @@ export const api = {
       actor: "studio_ai",
       ...payload,
     }),
+  getEnsembles: () => request<EnsembleCatalog>("GET", "/ensembles"),
+  reorchestrate: (
+    sid: string,
+    payload: { ensemble_id: string; slot_overrides?: Record<string, { from_ensemble: string }> | null }
+  ) =>
+    request<{ ok: boolean; ensemble_id: string; tracks: unknown[] }>(
+      "POST",
+      `/sessions/${encodeURIComponent(sid)}/reorchestrate`,
+      { render_stems: true, actor: "studio_ui", ...payload }
+    ),
+  restoreOriginal: (sid: string) =>
+    request<{ ok: boolean; tracks: number }>("POST", `/sessions/${encodeURIComponent(sid)}/restore-original`),
 };

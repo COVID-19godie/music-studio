@@ -1,0 +1,37 @@
+{
+  "id": "cinematic_trailer",
+  "family": "orchestral",
+  "name_zh": "史诗电影预告片",
+  "name_en": "Cinematic Trailer",
+  "desc_zh": "低音弦乐推动、圆号与合唱铺满星海，配合史诗打击乐层层爆发。",
+  "desc_en": "Driving low strings, soaring French horns, choir pad, and huge epic percussion.",
+  "featured": true,
+  "slots": {
+    "lead": {
+      "instrument": "french_horn_lead",
+      "technique": "heroic_legato",
+      "enter_at": 0.25,
+      "octave_shift": -1
+    },
+    "arp": {
+      "instrument": "staccato_strings",
+      "technique": "driving_pulse",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "epic_choir",
+      "technique": "sustain_pad",
+      "enter_at": 0.35
+    },
+    "bass": {
+      "instrument": "contrabass_low",
+      "technique": "sustain_bass",
+      "enter_at": 0.0
+    },
+    "drums": {
+      "instrument": "epic_drums",
+      "technique": "trailer_epic",
+      "enter_at": 0.2
+    }
+  }
+}

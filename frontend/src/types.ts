@@ -34,6 +34,38 @@ export interface AiEditResponse {
   can_undo?: boolean;
 }
 
+export interface EnsembleFamily {
+  id: string;
+  zh: string;
+  en: string;
+}
+
+export interface EnsembleSlotSpec {
+  name: string;
+  program?: number;
+  type?: string;
+  technique?: string;
+  volume?: number;
+  pan?: number;
+  reverb?: number;
+}
+
+export interface EnsemblePreset {
+  id: string;
+  family: string;
+  name_zh: string;
+  name_en: string;
+  desc_zh: string;
+  desc_en: string;
+  featured?: boolean;
+  slots: Record<string, EnsembleSlotSpec>;
+}
+
+export interface EnsembleCatalog {
+  families: EnsembleFamily[];
+  ensembles: EnsemblePreset[];
+}
+
 export interface SessionSummary {
   id: string;
   title: string;

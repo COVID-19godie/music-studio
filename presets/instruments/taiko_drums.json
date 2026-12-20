@@ -1,0 +1,14 @@
+{
+  "id": "taiko_drums",
+  "name": "Taiko_Drums",
+  "family": "traditional",
+  "default_role": "drums",
+  "type": "drums",
+  "program": 0,
+  "default_technique": "taiko_epic",
+  "default_mix": {
+    "volume": 0.84,
+    "pan": 0.0,
+    "reverb": 0.38
+  }
+}

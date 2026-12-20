@@ -1,0 +1,14 @@
+{
+  "id": "viola_arp",
+  "name": "Viola_Arp",
+  "family": "orchestral",
+  "default_role": "arp",
+  "type": "midi",
+  "program": 41,
+  "default_technique": "pizz_or_short",
+  "default_mix": {
+    "volume": 0.66,
+    "pan": 0.2,
+    "reverb": 0.24
+  }
+}

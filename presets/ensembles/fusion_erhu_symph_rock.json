@@ -1,0 +1,44 @@
+{
+  "id": "fusion_erhu_symph_rock",
+  "family": "fusion",
+  "name_zh": "跨界：二胡 × 古筝 × 交响 × 摇滚",
+  "name_en": "Fusion: Erhu × Guzheng × Symphony × Rock",
+  "desc_zh": "东方二胡唱出星际旋律，古筝流水琶音，交响弦乐托底，摇滚鼓推进高潮。",
+  "desc_en": "Erhu carries the melody over guzheng flow, symphony strings, and rock drums.",
+  "featured": true,
+  "slots": {
+    "lead": {
+      "instrument": "erhu_lead",
+      "technique": "legato",
+      "enter_at": 0.1,
+      "volume": 0.98,
+      "pan": -0.1
+    },
+    "arp": {
+      "instrument": "guzheng_arp",
+      "technique": "pluck_flow",
+      "enter_at": 0.0,
+      "volume": 0.78,
+      "pan": 0.28
+    },
+    "harmony": {
+      "instrument": "symphony_strings",
+      "technique": "sustain_pad",
+      "enter_at": 0.15
+    },
+    "bass": {
+      "instrument": "rock_bass",
+      "technique": "root_eighth",
+      "enter_at": 0.25,
+      "volume": 0.86,
+      "reverb": 0.1
+    },
+    "drums": {
+      "instrument": "rock_drums",
+      "technique": "rock_groove",
+      "enter_at": 0.35,
+      "volume": 0.84,
+      "reverb": 0.24
+    }
+  }
+}

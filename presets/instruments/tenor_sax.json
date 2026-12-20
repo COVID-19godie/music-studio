@@ -1,0 +1,14 @@
+{
+  "id": "tenor_sax",
+  "name": "Tenor_Sax",
+  "family": "jazz",
+  "default_role": "lead",
+  "type": "midi",
+  "program": 66,
+  "default_technique": "heroic_legato",
+  "default_mix": {
+    "volume": 0.96,
+    "pan": -0.14,
+    "reverb": 0.26
+  }
+}

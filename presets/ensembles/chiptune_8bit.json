@@ -1,0 +1,36 @@
+{
+  "id": "chiptune_8bit",
+  "family": "electronic",
+  "name_zh": "8-bit 复古游戏",
+  "name_en": "8-bit Chiptune",
+  "desc_zh": "纯粹方波/三角波/白噪声编排，像红白机太空冒险。",
+  "desc_en": "Retro square, triangle, and noise channels for nostalgic space-adventure energy.",
+  "featured": false,
+  "slots": {
+    "lead": {
+      "instrument": "chip_lead",
+      "technique": "pluck_flow",
+      "enter_at": 0.0
+    },
+    "arp": {
+      "instrument": "chip_arp",
+      "technique": "driving_pulse",
+      "enter_at": 0.0
+    },
+    "harmony": {
+      "instrument": "chip_pad",
+      "technique": "sustain_pad",
+      "enter_at": 0.2
+    },
+    "bass": {
+      "instrument": "chip_bass",
+      "technique": "root_eighth",
+      "enter_at": 0.0
+    },
+    "drums": {
+      "instrument": "chip_noise",
+      "technique": "lofi_groove",
+      "enter_at": 0.15
+    }
+  }
+}
