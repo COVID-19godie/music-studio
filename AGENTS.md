@@ -18,6 +18,7 @@ Always read [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md) and [`PLAN.md`](PLAN.md) be
 | `engine/voicebanks.py` / `engine/vocal_fx.py` / `engine/synth_vocal_diffsinger.py` | Pluggable DiffSinger ONNX vocals (baseline: **东方栀子 Era `soft` + `studio_raw`/`studio_ballad`**; no miHoYo voicebanks) | Working on singing synthesis or vocal FX |
 | `presets/instruments/` | **89 independent instrument unit JSONs** + [`INDEX.json`](presets/instruments/INDEX.json) + [`AGENTS.md`](presets/instruments/AGENTS.md) | Adding or tweaking an instrument's GM program / default mix |
 | `presets/ensembles/` | **19 independent ensemble unit JSONs** + [`INDEX.json`](presets/ensembles/INDEX.json) + [`AGENTS.md`](presets/ensembles/AGENTS.md) | Adding a band style, changing slot assignments, or cross-style fusion |
+| `knowledge/` | External **DO / DON'T experience library** ([`good_patterns.json`](knowledge/good_patterns.json), [`anti_patterns.json`](knowledge/anti_patterns.json), [`AGENTS.md`](knowledge/AGENTS.md)) | **Always read** before arrangement, mixing, vocal, or UI changes; append new ear-verified lessons |
 | `frontend/` | React 19 + TS + Vite + Tailwind v4 Apple-style Studio UI (builds into `web/dist`) | Editing UI, Web Audio `AudioEngine.ts`, Timeline, AI Composer, or Ensemble Picker |
 | `sessions/` | Per-song workspaces (`project.json`, `original_project.json`, `stems/*.wav`, `.history/`) | Inspecting songs like `interstellar_cornfield` or `demo_jiangnan` |
 

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "description": "Verified anti-patterns (DON'Ts) and bugs caught through listening and debugging in Music Studio.",
+  "patterns": [
+    {
+      "id": "anti-001-dry-gm-solo-drones",
+      "category": "soundfont",
+      "symptom": "Piercing nasal mosquito siren or flat dead string drone drowning out the arpeggio.",
+      "root_cause": "GM 110 (fiddle/erhu) and GM 40 (solo violin) in MuseScore_General.sf2 played as loud, static sustained notes.",
+      "fix": "Switch to GM 48/49 or GM 73 for SF2 preview, lower foreground lead dominance, and add multi-bar CC11 swells.",
+      "evidence": "Interstellar V3 chinese_traditional & symphony"
+    },
+    {
+      "id": "anti-002-per-note-cc11-pumping",
+      "category": "expression",
+      "symptom": "Robotic choppy swelling/breathing on every single note.",
+      "root_cause": "Resetting CC11 lo->hi->lo separately for every individual note instead of across a 4-8 bar phrase.",
+      "fix": "Use engine/conductor.py continuous multi-bar raised-cosine CC11 arcs.",
+      "evidence": "Interstellar symphony_v4"
+    },
+    {
+      "id": "anti-003-mechanical-legato-chop",
+      "category": "expression",
+      "symptom": "Unnatural choppy gaps in melodies that should connect smoothly.",
+      "root_cause": "Hard-shortening every note to 86% and every 4th note to 62% regardless of musical phrasing.",
+      "fix": "Use true legato micro-overlap (~0.08 beat) inside phrases and only leave real rests open.",
+      "evidence": "Interstellar symphony_v4 -> symphony_v5_perf"
+    },
+    {
+      "id": "anti-004-dense-arp-into-power-chords",
+      "category": "orchestration",
+      "symptom": "Chaotic 3,000+ note distorted wall of noise.",
+      "root_cause": "Duplicating all raw piano notes into arp and multiplying them by 3x power chord intervals.",
+      "fix": "Drive power_chord and punk_strum strictly from sparse bass root harmony (~92-114 notes).",
+      "evidence": "Interstellar V2 -> V3 punk_band (3273 -> 603 notes)"
+    },
+    {
+      "id": "anti-005-per-bar-state-reset-stutter",
+      "category": "timing",
+      "symptom": "Audible 0.125-beat rushed hiccup right on a bar line (~0:57 in Interstellar).",
+      "root_cause": "Resetting last_arp_t = -99.0 inside the `for bar in bars:` loop.",
+      "fix": "Track cross-bar timing state outside the bar loop; verify 0 intervals < 0.22 beats.",
+      "evidence": "Interstellar V6 bar 18->19 fix (commit 2b27870)"
+    },
+    {
+      "id": "anti-006-hard-enter-at-popin",
+      "category": "transition",
+      "symptom": "Instruments suddenly jump in at full level mid-song.",
+      "root_cause": "Hard enter_at cutoff without crescendo fade-in or percussion pickup roll.",
+      "fix": "Apply 2-bar smoothstep fade-in CC11 ramp and timpani roll pickup in engine/conductor.py.",
+      "evidence": "Interstellar symphony_v4 -> symphony_v5_hall"
+    },
+    {
+      "id": "anti-007-low-end-bass-harmony-collision",
+      "category": "mixing",
+      "symptom": "Muddy boomy mix with 68%-74% energy below 220 Hz and buried melody.",
+      "root_cause": "Voicing harmony chords in C3-B3 directly on top of loud bass roots and low guitar power chords.",
+      "fix": "Raise harmony voicing to G3-F#4, move power chords to guitar register, and pull bass/drums back.",
+      "evidence": "Interstellar V1 -> V2 (low band dropped 24%-31%)"
+    },
+    {
+      "id": "anti-008-separate-ai-tab",
+      "category": "ux",
+      "symptom": "Low interactivity; users have to jump tabs to tell AI what sounds wrong.",
+      "root_cause": "Isolating AI chat inside a standalone tab away from the timeline and playback.",
+      "fix": "Keep a persistent contextual AI Composer bar beneath the timeline with auto-attached track/bar chips and A/B compare.",
+      "evidence": "Phase A -> B1-B3 Studio UI redesign"
+    }
+  ]
+}

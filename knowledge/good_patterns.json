@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "description": "Verified positive patterns (DOs) discovered through direct listening and engineering tests in Music Studio.",
+  "patterns": [
+    {
+      "id": "good-001-conductor-phrase-arcs",
+      "category": "expression",
+      "title": "Use multi-bar CC11 phrase arcs instead of per-note CC11",
+      "rule": "Apply continuous 4-8 bar raised-cosine CC11 expression curves (floor 34-44, peak 72-96) plus 2-bar smoothstep fade-in entries on bowed/wind/pad tracks.",
+      "why": "Produces natural breathing across phrases and accounts for 70-80% of smooth orchestral transition realism.",
+      "evidence": "Interstellar symphony_v5_perf vs symphony_v4"
+    },
+    {
+      "id": "good-002-three-tier-depth",
+      "category": "mixing",
+      "title": "Enforce strict 3-tier foreground/midground/background depth",
+      "rule": "Foreground protagonist: volume ~1.0, reverb 0.20-0.22. Midground bass/drums: volume 0.46-0.50. Background pads/strings: volume 0.26-0.30, LPF 3.8 kHz, dynamic ducking -5.5 dB.",
+      "why": "Prevents ambient beds from crowding the melody and gives instant clarity without harshness.",
+      "evidence": "Interstellar V6 symphony/chinese/fusion"
+    },
+    {
+      "id": "good-003-shared-concert-hall",
+      "category": "mixing",
+      "title": "Glue acoustic ensembles with a restrained shared hall reverb bus",
+      "rule": "Use FFT stereo diffused hall tail (~1.9s, 24ms pre-delay, 210 Hz - 4.6 kHz band-limited) at subtle wet return (~0.17) instead of loud per-track reverb.",
+      "why": "Places all instruments inside one believable room without low-mid mud or noisy wash.",
+      "evidence": "Interstellar symphony_v5_hall & V6"
+    },
+    {
+      "id": "good-004-sf2-safe-voices",
+      "category": "soundfont",
+      "title": "Prefer warm ensemble/woodwind/plucked voices in MuseScore_General.sf2",
+      "rule": "Use GM 48/49 (strings ensemble), GM 73 (flute), GM 46 (harp), and GM 107 (koto/guzheng) until real SFZ solo sample libraries are added.",
+      "why": "Avoids thin, robotic sustained tone in dry GM solo patches.",
+      "evidence": "Interstellar V4/V5/V6"
+    },
+    {
+      "id": "good-005-exclusive-roles",
+      "category": "orchestration",
+      "title": "Keep role separation mutually exclusive and power-chord root-driven",
+      "rule": "Exclude notes claimed by lead from arp, maintain cross-bar arp spacing outside the bar loop, and drive power_chord/punk_strum from bass harmony roots.",
+      "why": "Cuts note clutter by 67%-82% and prevents bar-boundary stutters.",
+      "evidence": "Interstellar V3 & timing fix 2b27870"
+    },
+    {
+      "id": "good-006-vocal-baseline",
+      "category": "vocals",
+      "title": "Default white-box vocal baseline: Dongfangzhizi Era soft + studio_raw/studio_ballad",
+      "rule": "Use vowel-anchored preutterance, reference envelope following, 80 Hz HPF, gentle 250 Hz warmth, zero delay/excess reverb. Never use miHoYo character voicebanks.",
+      "why": "Clean, close-mic, natural Mandarin diction verified by user listening.",
+      "evidence": "Dayu dfzz_soft_studio_raw.mp3"
+    },
+    {
+      "id": "good-007-loudness-matched-ab",
+      "category": "evaluation",
+      "title": "Always loudness-match and actually listen to short A/B clips",
+      "rule": "Allow master_normalize makeup gain up to 10.0 (with 0.88 tanh soft ceiling) and inspect 18-22s transition/climax MP3 clips directly with our ears.",
+      "why": "Metrics alone miss harsh drones and timing hiccups; unmatched loudness unfairly biases A/B listening.",
+      "evidence": "V3/V4/V5/V6 iterative reviews"
+    }
+  ]
+}

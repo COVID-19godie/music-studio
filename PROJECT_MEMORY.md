@@ -23,6 +23,12 @@
   - 所有重编/鼓组生成必须严格读取工程 `time_sig_map`（支持如《星际穿越》`6/8 → 3/8 → 6/8` 变拍），并按段落控制乐手进场顺序，避免全曲从头到尾全乐器齐响。
 - **可插拔架构原则（Pluggable Architecture）**：声库（Qixuan / CHiAKi / 任意 DiffSinger ONNX）、声码器（NSF-HiFiGAN / WORLD）、对齐器（SOFA / Harvest）、效果器与混响预设（dry / room / plate / hall）、音色转换（可选 RVC）以及伴奏音源（SF2 / Chip）均应设计为**可热插拔模块/配置项**，方便零侵入地切换与同条件 A/B 对比。
 
+## 经验外挂知识库与得失记录规范（`knowledge/`）
+- 项目根目录维护独立、结构化的 **AI 外挂经验库** [`knowledge/`](knowledge/AGENTS.md)：
+  - [`knowledge/good_patterns.json`](knowledge/good_patterns.json)：已实测验证的**正确经验（DOs）**（指挥弧线、三层景深、共享音乐厅、SF2 安全音色、互斥声部、人声基准、等响度盲听）。
+  - [`knowledge/anti_patterns.json`](knowledge/anti_patterns.json)：已实测踩坑的**错误经验（DON'Ts）**（干吹 `GM 40/110` 蚊子叫、逐音符 CC11 抽搐、机械断音、密集琶音喂强力和弦、跨小节重置导致抢拍、硬切进场、低频打架、独立 AI Tab）。
+- **持续沉淀要求**：每次迭代有新的亲耳听审得失或踩坑修复，**主动追加条目到对应 JSON 并随代码一起提交**，让所有后续 AI 直接挂载这套经验库避免重蹈覆辙。
+
 ## 实测听感与编曲避坑经验（Ear-Verified Lessons）
 - **先听审、再下结论**：纯靠频谱/RMS 指标会漏掉“干瘪刺耳长音”；每次重大编曲/混音迭代后，必须截取关键过渡与高潮片段（如 `18–20s` MP3）**亲耳听审**并结合数值一起判断。
 - **声部必须互斥，严禁“抄全轨当伴奏”**：`arp` 必须排除已被 `lead` 占用的主旋律音并强制单音节奏间距；`power_chord` / `punk_strum` **严禁喂入密集 `arp`**（曾把 983 个音符炸成 3,273 个失真音墙），必须改由干净的 `bass` 根音驱动。
