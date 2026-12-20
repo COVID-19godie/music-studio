@@ -10,6 +10,7 @@ Strictly respects project.time_sig_map (e.g. Interstellar's 6/8 -> 3/8 -> 6/8 ch
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -55,6 +56,7 @@ def _resolve_slot_spec(raw: dict[str, Any], instruments: dict[str, dict[str, Any
             "pan": float(raw.get("pan", mix.get("pan", 0.0))),
             "reverb": float(raw.get("reverb", mix.get("reverb", 0.25))),
             "enter_at": float(raw.get("enter_at", 0.0)),
+            "exit_at": float(raw.get("exit_at", 1.0)),
             "octave_shift": int(raw.get("octave_shift", 0)),
         }
         if raw.get("waveform") or inst.get("waveform"):
@@ -282,17 +284,20 @@ def _apply_melodic_technique(
     bars: list[BarSpan],
     octave_shift: int,
     enter_at: float,
+    exit_at: float = 1.0,
 ) -> list[NoteEvent]:
     if not notes:
         return []
     total_bars = len(bars)
-    start_bar = int(total_bars * max(0.0, min(0.8, enter_at)))
+    start_bar = int(total_bars * max(0.0, min(0.85, enter_at)))
+    end_bar = int(math.ceil(total_bars * max(0.15, min(1.0, exit_at))))
     min_beat = bars[start_bar].start_beat if start_bar < total_bars else 0.0
+    max_beat = bars[end_bar - 1].end_beat if 0 < end_bar <= total_bars else float("inf")
     total_beats = bars[-1].end_beat if bars else 1.0
     shift = octave_shift * 12
 
     out: list[NoteEvent] = []
-    filtered = [n for n in notes if n.start_beat >= min_beat - 1e-3]
+    filtered = [n for n in notes if min_beat - 1e-3 <= n.start_beat < max_beat - 1e-3]
 
     if technique in ("legato", "heroic_legato"):
         # Smooth baseline note shaping; fine micro-overlap & phrase CC11 arcs handled by engine/conductor.py
@@ -364,14 +369,15 @@ def _apply_melodic_technique(
     return [NoteEvent(pitch=max(24, min(108, n.pitch + shift)), start_beat=n.start_beat, duration_beat=n.duration_beat, velocity=n.velocity) for n in filtered]
 
 
-def _generate_drums(bars: list[BarSpan], technique: str, enter_at: float) -> list[NoteEvent]:
+def _generate_drums(bars: list[BarSpan], technique: str, enter_at: float, exit_at: float = 1.0) -> list[NoteEvent]:
     """Generate variable-meter GM channel 9 drum notes respecting every bar's num/den."""
     out: list[NoteEvent] = []
     total_bars = len(bars)
     start_bar = int(total_bars * max(0.0, min(0.85, enter_at)))
+    end_bar = int(math.ceil(total_bars * max(0.15, min(1.0, exit_at))))
 
     for idx, bar in enumerate(bars):
-        if idx < start_bar:
+        if idx < start_bar or idx >= end_bar:
             continue
         e = _energy_curve(idx, total_bars)
         b0 = bar.start_beat
@@ -498,8 +504,7 @@ def reorchestrate_project(
                 base.update(ov)
                 slots[role_key] = base
 
-    for role_key in ("lead", "arp", "harmony", "bass", "drums"):
-        spec = slots.get(role_key)
+    for role_key, spec in slots.items():
         if not spec:
             continue
         is_drums = role_key == "drums" or spec.get("type") == "drums"
@@ -519,17 +524,19 @@ def reorchestrate_project(
 
         tech = str(spec.get("technique", "legato"))
         enter_at = float(spec.get("enter_at", 0.0))
+        exit_at = float(spec.get("exit_at", 1.0))
         oct_shift = int(spec.get("octave_shift", 0))
 
+        base_role = "lead" if role_key.startswith("lead") else ("harmony" if role_key.startswith("harmony") else role_key)
         if is_drums:
-            trk.notes = _generate_drums(bars, tech, enter_at)
+            trk.notes = _generate_drums(bars, tech, enter_at, exit_at=exit_at)
         else:
             # Never feed dense raw arp into power_chord / punk_strum (prevents 3000-note distortion mud!)
             if tech in ("power_chord", "punk_strum"):
                 src_notes = roles.get("bass", [])
             else:
-                src_notes = roles.get("harmony" if role_key == "harmony" else role_key, [])
-            trk.notes = _apply_melodic_technique(src_notes, tech, bars, oct_shift, enter_at)
+                src_notes = roles.get(base_role, [])
+            trk.notes = _apply_melodic_technique(src_notes, tech, bars, oct_shift, enter_at, exit_at=exit_at)
 
         # Conductor / Transition Engine: smooth multi-bar CC11 arcs, true legato, fade-in entries, timpani pickup
         avg_bpb = (sum(b.beats for b in bars) / len(bars)) if bars else float(new_proj.time_sig_num)

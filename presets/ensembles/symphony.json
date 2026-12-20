@@ -3,34 +3,69 @@
   "family": "orchestral",
   "name_zh": "大编制交响乐队",
   "name_en": "Symphony Orchestra",
-  "desc_zh": "竖琴与弱弦乐铺陈开场，小提琴接管旋律，高潮融入圆号与定音鼓。",
-  "desc_en": "Harp & soft strings open, violin carries melody, horns & timpani ignite the climax.",
+  "desc_zh": "四幕接力配器：竖琴独白开场 → 长笛与大提琴温暖接力 → 弦乐与定音鼓史诗高潮 → 回归竖琴纯净落幕。",
+  "desc_en": "4-act timbral handoff: solo harp opens, flute & cello build, strings & timpani climax, harp closes alone.",
   "featured": true,
   "slots": {
-    "lead": {
-      "instrument": "violin_lead",
-      "technique": "legato",
-      "enter_at": 0.15
-    },
     "arp": {
       "instrument": "harp_arp",
       "technique": "pluck_flow",
-      "enter_at": 0.0
+      "enter_at": 0.0,
+      "exit_at": 1.0,
+      "volume": 1.0,
+      "pan": -0.04,
+      "reverb": 0.22
+    },
+    "lead_b": {
+      "instrument": "flute_harmony",
+      "name": "Flute_Relay",
+      "program": 73,
+      "technique": "legato",
+      "octave_shift": -1,
+      "enter_at": 0.22,
+      "exit_at": 0.56,
+      "volume": 0.44,
+      "pan": 0.22,
+      "reverb": 0.36
+    },
+    "lead_c": {
+      "instrument": "violin_lead",
+      "name": "Strings_Climax",
+      "program": 48,
+      "technique": "legato",
+      "octave_shift": -1,
+      "enter_at": 0.52,
+      "exit_at": 0.82,
+      "volume": 0.46,
+      "pan": -0.18,
+      "reverb": 0.42
     },
     "harmony": {
       "instrument": "strings_bed",
       "technique": "sustain_pad",
-      "enter_at": 0.0
+      "enter_at": 0.12,
+      "exit_at": 0.88,
+      "volume": 0.28,
+      "pan": 0.0,
+      "reverb": 0.48
     },
     "bass": {
       "instrument": "cello_bass",
       "technique": "sustain_bass",
-      "enter_at": 0.2
+      "enter_at": 0.24,
+      "exit_at": 0.86,
+      "volume": 0.46,
+      "pan": 0.24,
+      "reverb": 0.32
     },
     "drums": {
       "instrument": "timpani_perc",
       "technique": "orchestral_build",
-      "enter_at": 0.45
+      "enter_at": 0.48,
+      "exit_at": 0.78,
+      "volume": 0.36,
+      "pan": 0.0,
+      "reverb": 0.42
     }
   }
 }

@@ -57,6 +57,14 @@
       "rule": "Allow master_normalize makeup gain up to 10.0 (with 0.88 tanh soft ceiling) and inspect 18-22s transition/climax MP3 clips directly with our ears.",
       "why": "Metrics alone miss harsh drones and timing hiccups; unmatched loudness unfairly biases A/B listening.",
       "evidence": "V3/V4/V5/V6 iterative reviews"
+    },
+    {
+      "id": "good-008-four-act-timbral-handoff",
+      "category": "orchestration",
+      "title": "Use enter_at / exit_at for 4-act timbral handoff and uncluttered endings",
+      "rule": "Let different instruments carry different acts (e.g. solo harp opens/closes, flute relays Act B, warm strings -1 oct + timpani enter for Act C climax only) instead of keeping every track on through the ending.",
+      "why": "Prevents climax/outro clutter and avoids high-register pitch collisions with sparkling arpeggios.",
+      "evidence": "Interstellar symphony_v7_handoff"
     }
   ]
 }
