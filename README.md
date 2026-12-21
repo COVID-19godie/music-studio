@@ -1,3 +1,29 @@
+# 江城子 · 记梦
+
+![苏轼《江城子》两首新曲的全曲波形，上为记梦，下为低诉](jiangchengzi/cover.png)
+
+> 夜来幽梦忽还乡。小轩窗，正梳妆。
+
+**[▶ 听《记梦》 · 1:45](https://raw.githubusercontent.com/COVID-19godie/music-studio/main/jiangchengzi/song.mp3)　 [▶ 听《自难忘·低诉》 · 1:49](https://raw.githubusercontent.com/COVID-19godie/music-studio/main/jiangchengzi/ballad.mp3)　 [阅读论文 · Zenodo](https://doi.org/10.5281/zenodo.25470811)**
+
+两首歌都唱苏轼的七十个字。听第一遍，可以留意「鬓如霜」之后的四拍。拨弦先停下来，等一个「夜」字把人带入梦里。
+
+### 《记梦》　宋韵拟唱
+
+我们把 99 首《江城子》《江神子》上下阕逐字排齐，比较 6,930 个字位的平仄和入声分布，给笛声和拨弦安排长短。唱到「识」，人声提前收住，剩下的拍子由笛子接走。这是依据词牌和拟音资料写成的当代新曲。
+
+### 《自难忘·低诉》　普通话钢琴版
+
+「不思量」和「小轩窗」隔着半首词，唱的却是同一个上行动机。到了「相顾无言」，伴奏退去。「泪千行」顺势往下唱，让这句话听起来更像独白。
+
+词 · 苏轼　｜　创作 · Zhang Mingge × Music Studio　｜　合成歌声 · 东方栀子 Era DiffSinger
+
+[下载《记梦》](jiangchengzi/song.mp3) · [下载《低诉》](jiangchengzi/ballad.mp3) · [论文 PDF，含谱例和三组声道实验](https://zenodo.org/records/25470811/files/jiangchengzi-expanded.pdf?download=1)
+
+论文扩充版采用 [MITNC-1.0](https://github.com/the-shop/mitnc/blob/main/LICENSE)。音乐录音由作者保留权利。
+
+---
+
 # Music Studio — White-Box Human-AI Co-Creation DAW
 
 An Apple-inspired, white-box music studio where humans and AI co-create editable multi-track MIDI projects, re-orchestrate raw piano MIDIs into **19 modular ensembles** (Symphony, Chinese Traditional, Rock, Punk, Jazz, Synthwave, Cross-Style Fusion, and more), audition edits in **real time via Web Audio**, and plug in controllable **DiffSinger ONNX** singing voices.
